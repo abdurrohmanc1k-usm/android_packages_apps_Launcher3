@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<!-- The desktop of a PC (desktop form factor): its files, its menus and the apps sent to it. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="send_to_desktop_label">Dodaj do pulpitu</string>
+    <string name="remove_from_desktop_label">Usuń z pulpitu</string>
+    <string name="desktop_files_open_with_label">Otwórz za pomocą</string>
+    <string name="desktop_files_cut_label">Wytnij</string>
+    <string name="desktop_files_show_in_files_label">Pokaż w Plikach</string>
+    <string name="desktop_empty_trash_label">Opróżnij kosz</string>
+    <string name="desktop_paste_label">Wklej</string>
+    <string name="desktop_arrange_label">Sortuj według nazwy</string>
+    <string name="desktop_change_wallpaper_label">Zmień tapetę</string>
+    <string name="desktop_paste_failed">Nie udało się wkleić niektórych elementów. Spróbuj ponownie.</string>
+    <string name="desktop_files_no_app">Brak aplikacji do otwarcia tego pliku.</string>
+    <string name="desktop_icon_size_title">Rozmiar ikon pulpitu</string>
+    <string name="desktop_icon_size_small">Mały</string>
+    <string name="desktop_icon_size_medium">Średni</string>
+    <string name="desktop_icon_size_large">Duży</string>
+    <string name="desktop_grid_columns_title">Kolumny pulpitu</string>
+    <string name="desktop_grid_rows_title">Wiersze pulpitu</string>
+    <string name="desktop_grid_automatic">Automatycznie</string>
+    <string name="minimize_app_taskbar">Minimalizuj</string>
+    <string name="move_to_new_desk_taskbar">Przenieś na nowy pulpit</string>
+    <string name="open_in_new_desk_taskbar">Otwórz na nowym pulpicie</string>
+    <string name="pc_phone_hub_label">CapivaConnect</string>
+    <string name="pc_phone_hub_battery">CapivaConnect: bateria telefonu <xliff:g id="percent" example="84">%1$d</xliff:g>%%</string>
+    <string name="pc_phone_hub_connected">CapivaConnect: telefon połączony</string>
+    <string name="pc_hide_bar">Ukryj pasek zadań</string>
+    <string name="pc_show_bar">Zawsze pokazuj pasek zadań</string>
+    <string name="pc_phone_hub_away">CapivaConnect: telefon niepołączony</string>
+    <string name="icon_pack_title">Pakiet ikon</string>
+    <string name="icon_pack_system_default">Domyślny systemowy</string>
+    <string name="icon_edit_label">Edytuj</string>
+    <string name="icon_edit_title">Edytuj aplikację</string>
+    <string name="icon_edit_name_hint">Nazwa</string>
+    <string name="icon_edit_change_icon">Zmień ikonę</string>
+    <string name="icon_edit_reset">Resetuj</string>
+    <string name="icon_edit_save">Zapisz</string>
+    <string name="icon_edit_pick_title">Wybierz ikonę</string>
+    <string name="icon_edit_source_app">Ikona aplikacji</string>
+    <string name="icon_edit_source_gallery">Galeria lub pliki</string>
+    <string name="icon_edit_pack_search">Szukaj ikon</string>
+    <string name="icon_edit_pack_empty">Nie znaleziono ikon.</string>
+    <string name="icon_edit_image_failed">Nie można użyć tego obrazu.</string>
+    <string name="pc_bar_menu_settings">Ustawienia paska zadań</string>
+    <string name="pc_bar_menu_task_manager">Menedżer zadań</string>
+</resources>

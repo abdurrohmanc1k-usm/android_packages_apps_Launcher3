@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<!-- The app drawer as an App Library: apps grouped by category, as cards or as tiles. -->
+<resources>
+    <string name="all_apps_search_settings">Ustawienia</string>
+    <string name="all_apps_search_files">Pliki</string>
+    <string name="all_apps_library_mode_categories">Kategorie</string>
+    <string name="all_apps_library_mode_tiles">Kafelki</string>
+    <string name="all_apps_library_mode_alphabetical">A–Z</string>
+    <string name="all_apps_library_opened">‹ %1$s</string>
+    <string name="all_apps_library_social">Społeczności i komunikacja</string>
+    <string name="all_apps_library_productivity">Praca i finanse</string>
+    <string name="all_apps_library_internet">Internet</string>
+    <string name="all_apps_library_games">Gry</string>
+    <string name="all_apps_library_video">Filmy i wideo</string>
+    <string name="all_apps_library_audio">Muzyka i dźwięk</string>
+    <string name="all_apps_library_images">Zdjęcia i obrazy</string>
+    <string name="all_apps_library_maps">Mapy i nawigacja</string>
+    <string name="all_apps_library_news">Wiadomości i czytanie</string>
+    <string name="all_apps_library_linux">Aplikacje Linux</string>
+    <string name="all_apps_library_stores">Sklepy z aplikacjami</string>
+    <string name="all_apps_library_utilities">Narzędzia</string>
+    <string name="all_apps_library_system">System</string>
+    <string name="all_apps_library_accessibility">Ułatwienia dostępu</string>
+    <string name="all_apps_library_other">Inne</string>
+    <string name="all_apps_library_recent">Ostatnio dodane</string>
+    <string name="all_apps_library_social_short">Społeczności</string>
+    <string name="all_apps_library_productivity_short">Praca</string>
+    <string name="all_apps_library_internet_short">Internet</string>
+    <string name="all_apps_library_games_short">Gry</string>
+    <string name="all_apps_library_video_short">Wideo</string>
+    <string name="all_apps_library_audio_short">Muzyka</string>
+    <string name="all_apps_library_images_short">Zdjęcia</string>
+    <string name="all_apps_library_maps_short">Mapy</string>
+    <string name="all_apps_library_news_short">Wiadomości</string>
+    <string name="all_apps_library_linux_short">Linux</string>
+    <string name="all_apps_library_stores_short">Sklepy</string>
+    <string name="all_apps_library_utilities_short">Narzędzia</string>
+    <string name="all_apps_library_system_short">System</string>
+    <string name="all_apps_library_accessibility_short">Dostępność</string>
+    <string name="all_apps_library_other_short">Inne</string>
+    <string name="all_apps_library_recent_short">Ostatnie</string>
+    <string name="all_apps_library_edit">Edytuj</string>
+    <string name="all_apps_library_edit_done">Gotowe</string>
+    <string name="all_apps_library_edit_hint">Przytrzymaj aplikację i upuść ją na inną, aby utworzyć folder</string>
+    <string name="all_apps_library_folder_hint">Przeciągnij aplikację poza folder, aby ją z niego usunąć</string>
+    <string name="drawer_default_view_title">Domyślny widok listy aplikacji</string>
+    <string-array name="drawer_default_view_entries">
+        <item>Ostatnio używany</item>
+        <item>Kategorie</item>
+        <item>Kafelki</item>
+        <item>A–Z</item>
+    </string-array>
+</resources>

@@ -29,10 +29,10 @@
     <string name="recents_empty_message" msgid="7040467240571714191">"Brak ostatnich elementów"</string>
     <string name="accessibility_app_usage_settings" msgid="6312864233673544149">"Ustawienia użycia aplikacji"</string>
     <string name="recents_clear_all" msgid="5328176793634888831">"Wyczyść wszystko"</string>
-    <string name="add_desk_button_content_description" msgid="5866025518368823735">"Dodaj nowe biurko"</string>
+    <string name="add_desk_button_content_description" msgid="5866025518368823735">"Dodaj nowy pulpit"</string>
     <string name="accessibility_recent_apps" msgid="4058661986695117371">"Ostatnie aplikacje"</string>
     <string name="task_contents_description_with_remaining_time" msgid="4479688746574672685">"<xliff:g id="TASK_DESCRIPTION">%1$s</xliff:g>, <xliff:g id="REMAINING_TIME">%2$s</xliff:g>"</string>
-    <string name="shorter_duration_less_than_one_minute" msgid="4722015666335015336">"&gt; 1 min"</string>
+    <string name="shorter_duration_less_than_one_minute" msgid="4722015666335015336">"&lt; 1 min"</string>
     <string name="time_left_for_app" msgid="3111996412933644358">"Na dziś zostało <xliff:g id="TIME">%1$s</xliff:g>"</string>
     <string name="title_app_suggestions" msgid="4185902664111965088">"Sugestie aplikacji"</string>
     <string name="all_apps_prediction_tip" msgid="2672336544844936186">"Przewidywane aplikacje"</string>
@@ -121,13 +121,13 @@
     <string name="taskbar_edu_suggested_search_animation_description" msgid="1874284242557104818">"Animacja pokazująca, jak wyszukać element na ekranie, naciskając i przytrzymując klawisz działania oraz wybierając obszar, w którym jest dany element"</string>
     <string name="taskbar_edu_a11y_title" msgid="5417986057866415355">"Informacje o pasku aplikacji"</string>
     <string name="taskbar_edu_splitscreen" msgid="5605512479258053350">"Przeciągnij aplikację na bok, aby używać 2 aplikacji naraz"</string>
-    <string name="taskbar_edu_bubbles" msgid="5179266214319135127">"Przeciągnij ikonę do dolnych rogów, aby pływała"</string>
+    <string name="taskbar_edu_bubbles" msgid="5179266214319135127">"Przeciągnij ikonę do dolnych rogów, aby utworzyć dymek"</string>
     <string name="taskbar_edu_stashing" msgid="911857479758694381">"Powoli przesuń palcem w górę, aby wyświetlić pasek aplikacji"</string>
     <string name="taskbar_edu_suggestions" msgid="8215044496435527982">"Otrzymuj sugestie aplikacji na podstawie typowych działań"</string>
     <string name="taskbar_edu_pinning" msgid="6708550858580071558">"Przytrzymaj separator, aby przypiąć pasek aplikacji"</string>
     <string name="taskbar_edu_features" msgid="3320337287472848162">"Wykorzystaj potencjał paska aplikacji"</string>
     <string name="taskbar_edu_pinning_title" msgid="210102174154211712">"Zawsze wyświetlaj pasek aplikacji"</string>
-    <string name="taskbar_edu_pinning_standalone" msgid="2636919474366410467">"Aby zawsze wyświetlać pasek aplikacji u dołu ekranu, naciśnij i przytrzymaj linię dzielenia ekranu"</string>
+    <string name="taskbar_edu_pinning_standalone" msgid="2636919474366410467">"Aby zawsze wyświetlać pasek aplikacji u dołu ekranu, naciśnij i przytrzymaj separator paska aplikacji"</string>
     <string name="taskbar_edu_bubbles_standalone" msgid="4182824636656528043">"Przeciągnij aplikację do rogu, aby zmienić ją w aplikację pływającą"</string>
     <string name="taskbar_search_edu_title" msgid="5569194922234364530">"Aby rozpocząć wyszukiwanie na podstawie zawartości ekranu, naciśnij i przytrzymaj klawisz działania"</string>
     <string name="taskbar_edu_search_disclosure" msgid="8734536088447779686">"Usługa przy wyszukiwaniu używa zaznaczonego fragmentu ekranu. Obowiązują zapisy <xliff:g id="BEGIN_PRIVACY_LINK">&lt;a href="%1$s"&gt;</xliff:g>Polityki prywatności<xliff:g id="END_PRIVACY_LINK">&lt;/a&gt;</xliff:g> i <xliff:g id="BEGIN_TOS_LINK">&lt;a href="%2$s"&gt;</xliff:g>Warunków korzystania z usług<xliff:g id="END_TOS_LINK">&lt;/a&gt;</xliff:g> Google."</string>
@@ -137,7 +137,7 @@
     <string name="taskbar_button_home" msgid="2151398979630664652">"Ekran główny"</string>
     <string name="taskbar_button_a11y" msgid="5241161324875094465">"Ułatwienia dostępu"</string>
     <string name="taskbar_button_back" msgid="8558862226461164514">"Wstecz"</string>
-    <string name="taskbar_button_ime_switcher" msgid="1730244360907588541">"Przełącznik IME"</string>
+    <string name="taskbar_button_ime_switcher" msgid="1730244360907588541">"Przełącznik metody wprowadzania"</string>
     <string name="taskbar_button_recents" msgid="7273376136216613134">"Ostatnie"</string>
     <string name="taskbar_button_notifications" msgid="7471740351507357318">"Powiadomienia"</string>
     <string name="taskbar_button_quick_settings" msgid="227662894293189391">"Szybkie ustawienia"</string>
@@ -151,8 +151,8 @@
     <string name="taskbar_recents_overflow_a11y_title" msgid="8005941062446304304">"Inne ostatnio używane aplikacje"</string>
     <string name="taskbar_pinned_overflow_a11y_title" msgid="2314810718333302626">"Inne aplikacje"</string>
     <string name="taskbar_drag_to_unpin_title" msgid="7652941692376783721">"Usuń"</string>
-    <string name="move_drop_target_top_or_left" msgid="2988702185049595807">"Przesuń w górny lewy róg"</string>
-    <string name="move_drop_target_bottom_or_right" msgid="5431393418797620162">"Przesuń w dolny prawy róg"</string>
+    <string name="move_drop_target_top_or_left" msgid="2988702185049595807">"Przesuń do góry lub w lewo"</string>
+    <string name="move_drop_target_bottom_or_right" msgid="5431393418797620162">"Przesuń na dół lub w prawo"</string>
     <string name="open_app_as_a_bubble" msgid="6642626287247807473">"Otwórz aplikację jako dymek"</string>
     <string name="action_move_item_left" msgid="1553114361342866236">"Przenieś element w lewo"</string>
     <string name="action_move_item_right" msgid="682950193875586183">"Przenieś element w prawo"</string>
@@ -161,7 +161,7 @@
     <string name="quick_switch_overflow" msgid="3679780650881041632">"{count,plural, =1{inna aplikacja}few{inne aplikacje}many{innych aplikacji}other{innej aplikacji}}"</string>
     <string name="quick_switch_desktop" msgid="8393802056024499749">"Pulpit"</string>
     <string name="quick_switch_split_task" msgid="5598194724255333896">"<xliff:g id="APP_NAME_1">%1$s</xliff:g> i <xliff:g id="APP_NAME_2">%2$s</xliff:g>"</string>
-    <string name="quick_switch_task_with_position_in_parent" msgid="9082434281522648105">"<xliff:g id="TASK_DESCRIPTION">%1$s</xliff:g>, element <xliff:g id="INDEX_IN_PARENT">%2$d</xliff:g> z <xliff:g id="TOTAL_TASKS">%3$d</xliff:g>, zwolnij przypisania klawiszy, aby wybrać"</string>
+    <string name="quick_switch_task_with_position_in_parent" msgid="9082434281522648105">"<xliff:g id="TASK_DESCRIPTION">%1$s</xliff:g>, element <xliff:g id="INDEX_IN_PARENT">%2$d</xliff:g> z <xliff:g id="TOTAL_TASKS">%3$d</xliff:g>, zwolnij klawisze, aby wybrać"</string>
     <string name="quick_switch_scroll_arrow_left" msgid="6527033155534184309">"Przewiń w lewo"</string>
     <string name="quick_switch_scroll_arrow_right" msgid="7319779291086916348">"Przewiń w prawo"</string>
     <string name="bubble_bar_bubble_fallback_description" msgid="7811684548953452009">"Dymek"</string>
@@ -187,4 +187,6 @@
     <string name="ambient_cue_icon_content_description" msgid="6470228671884918485">"Ikona sugestii dotyczących otoczenia"</string>
     <string name="ambientcue_long_press_edu_text" msgid="2399090372677751105">"Naciśnij i przytrzymaj, aby zobaczyć, jak są generowane sugestie"</string>
     <string name="ambient_cue_autofill_action" msgid="5880997492149716614">"autouzupełnianie"</string>
+    <string name="handoff_suggestion_label"><xliff:g id="app_name" example="Chrome">%1$s</xliff:g> na urządzeniu <xliff:g id="device_name" example="Pixel 9">%2$s</xliff:g></string>
+    <string name="overview_desk_drop_label">Pulpit <xliff:g id="number" example="2">%1$d</xliff:g></string>
 </resources>

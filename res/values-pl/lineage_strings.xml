@@ -20,9 +20,9 @@
     <string name="vessel_shape_title">Kadź</string>
     <string name="pure_square_shape_title">Kwadrat</string>
     <string name="squircle_shape_title">Kwadratokrąg</string>
-    <string name="tapered_rect_shape_title">Przycięty kwadrat</string>
+    <string name="tapered_rect_shape_title">Zwężający się prostokąt</string>
     <string name="teardrop_shape_title">Łza</string>
-    <string name="rounded_rect_shape_title">Zaokrąglony kwadrat</string>
+    <string name="rounded_rect_shape_title">Zaokrąglony prostokąt</string>
     <string name="pref_suggestions_title">Sugestie</string>
     <string name="pref_suggestions_summary">Sugestie dotyczące szuflady aplikacji i ekranu głównego</string>
     <string name="settings_lock_layout_title">Zablokuj układ</string>
@@ -38,7 +38,7 @@
     <string name="title_show_google_app">Pokazuj aplikację Google</string>
     <string name="msg_minus_one_on_left">Gdy przesuniesz w prawo od ekranu głównego</string>
     <string name="msg_minus_one_on_right">Gdy przesuniesz w lewo od ekranu głównego</string>
-    <string name="pref_sleep_gesture_title">Dwukrotnie dotknij aby uśpić</string>
+    <string name="pref_sleep_gesture_title">Dwukrotnie dotknij, aby uśpić</string>
     <string name="pref_sleep_gesture_summary">Dwukrotnie dotknij pustego miejsca na ekranie głównym, aby wyłączyć ekran</string>
     <string name="trust_apps_manager_name">Ukryte i chronione aplikacje</string>
     <string name="trust_apps_auth_manager">Odblokuj, aby zarządzać ukrytymi i chronionymi aplikacjami</string>
