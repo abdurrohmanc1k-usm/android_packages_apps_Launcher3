@@ -33,8 +33,8 @@ class AddToDesktopTask(private val item: ItemInfo) : ModelUpdateTask {
     override fun execute(taskController: ModelTaskController, dataModel: BgDataModel, apps: AllAppsList) {
         val context = taskController.context
         val desktopItem = buildDesktopItem(item, taskController) ?: return
+        if (isOnDesktop(dataModel, desktopItem)) return
         synchronized(dataModel) {
-            if (dataModel.itemsIdMap.any { isSameTarget(it, desktopItem) }) return
             val finder =
                 WorkspaceItemSpaceFinder(
                     dataModel,
@@ -59,10 +59,18 @@ class AddToDesktopTask(private val item: ItemInfo) : ModelUpdateTask {
         return desktopItem
     }
 
-    private fun isSameTarget(existing: ItemInfo, item: WorkspaceItemInfo): Boolean =
-        existing.container == CONTAINER_DESKTOP &&
-            existing.itemType == item.itemType &&
-            existing.user == item.user &&
-            existing.getIntent()?.component == item.getIntent()?.component &&
-            (existing as? WorkspaceItemInfo)?.deepShortcutId == item.deepShortcutId
+    companion object {
+        /** Whether [item]'s app (or shortcut) already has an icon on the desktop. */
+        @JvmStatic
+        fun isOnDesktop(dataModel: BgDataModel, item: ItemInfo): Boolean =
+            synchronized(dataModel) { dataModel.itemsIdMap.any { isSameTarget(it, item) } }
+
+        private fun isSameTarget(existing: ItemInfo, item: ItemInfo): Boolean =
+            existing.container == CONTAINER_DESKTOP &&
+                existing.itemType == item.itemType &&
+                existing.user == item.user &&
+                existing.getIntent()?.component == item.getIntent()?.component &&
+                (existing as? WorkspaceItemInfo)?.deepShortcutId ==
+                    (item as? WorkspaceItemInfo)?.deepShortcutId
+    }
 }
