@@ -40,7 +40,12 @@ object SendToDesktop {
             Utilities.isWorkspaceEditAllowed(context) &&
             item.container != CONTAINER_DESKTOP &&
             item.itemType in SENDABLE_TYPES &&
-            item.targetComponent != null
+            item.targetComponent != null &&
+            !isOnDesktop(context, item)
+
+    /** An app that is already on the desktop is not offered: sending it again would do nothing. */
+    private fun isOnDesktop(context: Context, item: ItemInfo): Boolean =
+        AddToDesktopTask.isOnDesktop(LauncherAppState.getInstance(context).model.dataModel, item)
 
     @JvmStatic
     fun send(context: Context, item: ItemInfo) {
