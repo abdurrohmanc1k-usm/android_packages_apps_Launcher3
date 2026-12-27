@@ -597,6 +597,33 @@ public final class TaskViewUtils {
     }
 
     /**
+     * Shell sets the desk root leash to alpha 0 when the transition starts, and only the leaf
+     * tasks are animated here, so the root has to be restored or every window in the desk
+     * (including leaves that are not part of the transition) stays hidden.
+     */
+    private static void showDeskRoots(@NonNull TransitionInfo info,
+            @NonNull SurfaceControl.Transaction t) {
+        for (TransitionInfo.Change change : info.getChanges()) {
+            if (change.getTaskInfo() == null || !isDeskRoot(info, change)) {
+                continue;
+            }
+            t.show(change.getLeash());
+            t.setAlpha(change.getLeash(), 1f);
+        }
+    }
+
+    private static boolean isDeskRoot(@NonNull TransitionInfo info,
+            @NonNull TransitionInfo.Change root) {
+        int rootTaskId = root.getTaskInfo().taskId;
+        for (TransitionInfo.Change other : info.getChanges()) {
+            if (other.getTaskInfo() != null && other.getTaskInfo().parentTaskId == rootTaskId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Start recents to desktop animation
      */
     public static AnimatorSet composeRecentsDesktopLaunchAnimator(
@@ -611,6 +638,7 @@ public final class TaskViewUtils {
         animatorSet.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationStart(Animator animation) {
+                showDeskRoots(transitionInfo, t);
                 t.apply();
             }
 
