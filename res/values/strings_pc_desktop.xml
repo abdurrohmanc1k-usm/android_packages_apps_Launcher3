@@ -105,4 +105,6 @@
     <string name="pc_bar_menu_task_manager">Task Manager</string>
     <!-- Toast after Send to desktop while the desktop is hidden behind other windows. [CHAR LIMIT=60] -->
     <string name="added_to_desktop_toast">%1$s added to the desktop</string>
+    <!-- Close button on a window of the taskbar hover preview. [CHAR LIMIT=30] -->
+    <string name="taskbar_hover_preview_close">Close window</string>
 </resources>

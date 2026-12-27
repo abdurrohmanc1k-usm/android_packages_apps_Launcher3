@@ -60,4 +60,5 @@
     <string name="pc_bar_menu_settings">Ustawienia paska zadań</string>
     <string name="pc_bar_menu_task_manager">Menedżer zadań</string>
     <string name="added_to_desktop_toast">%1$s dodano do pulpitu</string>
+    <string name="taskbar_hover_preview_close">Zamknij okno</string>
 </resources>
