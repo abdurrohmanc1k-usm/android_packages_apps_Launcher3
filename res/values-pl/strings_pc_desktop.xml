@@ -58,4 +58,5 @@
     <string name="icon_edit_image_failed">Nie można użyć tego obrazu.</string>
     <string name="pc_bar_menu_settings">Ustawienia paska zadań</string>
     <string name="pc_bar_menu_task_manager">Menedżer zadań</string>
+    <string name="added_to_desktop_toast">%1$s dodano do pulpitu</string>
 </resources>

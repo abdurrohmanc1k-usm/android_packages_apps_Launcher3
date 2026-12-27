@@ -16,9 +16,13 @@
 
 package com.android.launcher3.model
 
+import android.content.Context
+import android.widget.Toast
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherModel.ModelUpdateTask
 import com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP
+import com.android.launcher3.ModelCallbacks
+import com.android.launcher3.R
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.model.data.WorkspaceItemFactory
 import com.android.launcher3.model.data.WorkspaceItemInfo
@@ -45,6 +49,15 @@ class AddToDesktopTask(private val item: ItemInfo) : ModelUpdateTask {
             taskController.getModelWriter().addItemsToDatabase(listOf(desktopItem))
         }
         taskController.scheduleCallbackTask { it.bindItemsAdded(listOf(desktopItem)) }
+        taskController.scheduleCallbackTask { notifyWhenHomeHidden(context, it, desktopItem) }
+    }
+
+    /** The icon lands behind maximized windows: say so, or nothing seems to happen. */
+    private fun notifyWhenHomeHidden(context: Context, callbacks: BgDataModel.Callbacks, item: ItemInfo) {
+        val home = callbacks as? ModelCallbacks ?: return
+        if (home.isHomeVisible) return
+        val message = context.getString(R.string.added_to_desktop_toast, item.title)
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
     private fun buildDesktopItem(item: ItemInfo, taskController: ModelTaskController): WorkspaceItemInfo? {
