@@ -20,6 +20,7 @@ import android.graphics.Rect
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
 import com.android.launcher3.util.window.WindowManagerProxy.areBottomDisplayCutoutsSmallAndAtCorners
+import junit.framework.Assert.assertEquals
 import junit.framework.Assert.assertFalse
 import junit.framework.Assert.assertTrue
 import org.junit.Test
@@ -39,6 +40,26 @@ class WindowManagerProxyTest {
     private val bottomRightCutoutWithOffset = Rect(1864, 2364, 1990, 2500)
 
     private val maxWidthAndHeightOfSmallCutoutPx = 136
+
+    @Test
+    fun largeScreen_taskbarInline_doesNotInsetWorkspace() {
+        assertEquals(0, WindowManagerProxy.getLargeScreenBottomNavInset(true, false, 48, 76, 76))
+    }
+
+    @Test
+    fun largeScreen_touchFirstSeparateNav_reservesTaskbarHeightWhenHidden() {
+        assertEquals(76, WindowManagerProxy.getLargeScreenBottomNavInset(true, true, 48, 76, 0))
+    }
+
+    @Test
+    fun largeScreen_touchFirstSeparateNav_reservesReportedHeightIfLarger() {
+        assertEquals(90, WindowManagerProxy.getLargeScreenBottomNavInset(true, true, 48, 76, 90))
+    }
+
+    @Test
+    fun largeScreen_taskbarDisabled_preservesSystemNavHeight() {
+        assertEquals(48, WindowManagerProxy.getLargeScreenBottomNavInset(false, true, 48, 76, 90))
+    }
 
     @Test
     fun cutout_at_bottom_right_corner() {

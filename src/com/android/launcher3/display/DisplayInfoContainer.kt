@@ -68,7 +68,9 @@ class DisplayInfoContainer(
         if (
             newInfo.densityDpi != oldInfo.densityDpi ||
                 newInfo.fontScale != oldInfo.fontScale ||
-                newInfo.navigationMode != oldInfo.navigationMode
+                newInfo.navigationMode != oldInfo.navigationMode ||
+                newInfo.showDesktopTaskbarForFreeformDisplay !=
+                    oldInfo.showDesktopTaskbarForFreeformDisplay
         ) {
             // Bounds cache may not be valid anymore, recreate without cache
             newInfo = getNewInfo()

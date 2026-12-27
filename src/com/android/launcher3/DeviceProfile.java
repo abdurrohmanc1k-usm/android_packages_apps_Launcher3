@@ -884,8 +884,18 @@ public class DeviceProfile {
             int hotseatWidth = getHotseatRequiredWidth();
             int startSpacing;
             int endSpacing;
-            // Hotseat aligns to the left with nav buttons
-            if (getHotseatProfile().getBarEndOffset() > 0) {
+            // The PC tablet workspace has a separate nav pill, so center its own hotseat.
+            // Keep the profile's inline reservation for the actual taskbar in apps.
+            boolean separatePcNavigation =
+                    !mDeviceProperties.getDeviceConfiguration().isExternalDisplay()
+                    && !mDeviceProperties.getDeviceConfiguration().isGestureMode()
+                    && WindowManagerProxy.isTouchFirstPcTabletUi(context);
+            if (separatePcNavigation && getHotseatProfile().getBarEndOffset() > 0) {
+                int iconsWidth = hotseatWidth - mHotseatProfile.getBorderSpace();
+                startSpacing = (mDeviceProperties.getAvailableWidthPx() - iconsWidth) / 2;
+                endSpacing = startSpacing;
+            // Hotseat aligns to the left with inline nav buttons.
+            } else if (getHotseatProfile().getBarEndOffset() > 0) {
                 startSpacing = getHotseatProfile().getInlineNavButtonsEndSpacingPx();
                 endSpacing = mDeviceProperties.getAvailableWidthPx() - hotseatWidth - startSpacing
                         + mHotseatProfile.getBorderSpace();
