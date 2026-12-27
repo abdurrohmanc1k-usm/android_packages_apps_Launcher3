@@ -199,7 +199,7 @@ fun SystemShortcutMenuItem(
     onClick: (PopupClickEvent) -> Unit,
     isIconOnly: Boolean = false,
 ) {
-    val title = stringResource(id = shortcut.labelResId)
+    val title = shortcut.label ?: stringResource(id = shortcut.labelResId)
     val painter: Painter = painterResource(id = shortcut.iconResId)
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
@@ -383,6 +383,9 @@ object PopupMenuItemDimens {
     val deepShortcutIconSize = 32.dp
     val deepShortcutAddButtonSize = 48.dp
     val iconOnlyButtonSize = 48.dp
+    /** PC: how many icon-only buttons fit across one row of the popup. */
+    val iconOnlyButtonsPerRow =
+        ((popupMenuItemWidth - popupMenuItemHorizontalPadding * 2) / iconOnlyButtonSize).toInt()
 }
 
 object PopupMenuStyles {

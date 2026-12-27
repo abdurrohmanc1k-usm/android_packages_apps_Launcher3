@@ -124,6 +124,16 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
     public int getLabelResId() {
         return mLabelResId;
     }
+
+    /**
+     * PC: the label of a shortcut whose text is not the plain {@link #getLabelResId()} string, as
+     * "Move to Desktop 2", or null for the others.
+     */
+    @Nullable
+    public String getFormattedLabel(Context context) {
+        return null;
+    }
+
     public void setIconAndLabelFor(View iconView, TextView labelView) {
         iconView.setBackgroundResource(mIconResId);
         labelView.setText(mLabelResId);

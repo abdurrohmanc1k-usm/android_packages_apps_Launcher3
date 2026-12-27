@@ -67,6 +67,13 @@ import com.android.launcher3.util.compose.testTagContainer
 import kotlin.math.max
 
 /**
+ * PC: the icon-only shortcuts split into rows that fit the popup's width. A running app's taskbar
+ * menu has more of them than one row holds (the desk items, Minimize and Close), and a single row
+ * cut off the last ones (#486).
+ */
+private fun List<PopupItem>.compactRows() = chunked(PopupMenuItemDimens.iconOnlyButtonsPerRow)
+
+/**
  * The main composable for displaying the Launcher3 popup menu, built with Jetpack Compose.
  *
  * This composable orchestrates the display of system shortcuts and deep shortcuts, handling
@@ -167,7 +174,8 @@ private fun ComposePopupContent(
                         if (targetState.compactSystemShortcuts.isEmpty()) {
                             targetState.standardSystemShortcuts.size * popupMenuItemHeight.toPx()
                         } else {
-                            ((targetState.standardSystemShortcuts.size + 1) *
+                            ((targetState.standardSystemShortcuts.size +
+                                targetState.compactSystemShortcuts.compactRows().size) *
                                 popupMenuItemHeight.toPx()) +
                                 ComposePopupDimens.systemShortcutsDividerHeight.toPx()
                         }
@@ -182,9 +190,9 @@ private fun ComposePopupContent(
                     max(heightDeepExpanded, heightSystemExpanded).toInt()
                 } else { // MainSegmentsStyle.LIST
                     var systemShortcutsHeight = 0f
-                    if (targetState.compactSystemShortcuts.isNotEmpty()) {
-                        systemShortcutsHeight += popupMenuItemHeight.toPx()
-                    }
+                    systemShortcutsHeight +=
+                        targetState.compactSystemShortcuts.compactRows().size *
+                            popupMenuItemHeight.toPx()
                     if (
                         targetState.compactSystemShortcuts.isNotEmpty() &&
                             targetState.standardSystemShortcuts.isNotEmpty()
@@ -442,15 +450,20 @@ private fun SystemShortcutsSection(
     onClick: (PopupClickEvent) -> Unit,
 ) {
     Column(modifier = Modifier.testTag(SYSTEM_SHORTCUTS_CONTAINER)) {
-        if (compactShortcuts.isNotEmpty()) {
+        val compactRows = compactShortcuts.compactRows()
+        // A full row has no space left between its icons, so the last, shorter row lines its
+        // icons up under the ones above instead of spreading them.
+        val arrangement =
+            if (compactRows.size == 1) Arrangement.SpaceBetween else Arrangement.Start
+        compactRows.forEach { rowShortcuts ->
             Row(
                 modifier =
                     Modifier.size(popupMenuItemWidth, popupMenuItemHeight)
                         .padding(vertical = 0.dp, horizontal = popupMenuItemHorizontalPadding),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = arrangement,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                compactShortcuts.forEach { shortcut ->
+                rowShortcuts.forEach { shortcut ->
                     SystemShortcutMenuItem(
                         shortcut = shortcut,
                         onClick = onClick,

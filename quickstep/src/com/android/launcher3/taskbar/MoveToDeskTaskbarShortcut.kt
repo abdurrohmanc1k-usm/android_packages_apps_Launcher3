@@ -58,6 +58,8 @@ class MoveToDeskTaskbarShortcut<T>(
 
     private fun labelOf(context: Context) = context.getString(R.string.move_to_desk_taskbar, number)
 
+    override fun getFormattedLabel(context: Context) = labelOf(context)
+
     override fun setIconAndLabelFor(iconView: View, labelView: TextView) {
         iconView.setBackgroundResource(iconResId)
         labelView.text = labelOf(labelView.context)
