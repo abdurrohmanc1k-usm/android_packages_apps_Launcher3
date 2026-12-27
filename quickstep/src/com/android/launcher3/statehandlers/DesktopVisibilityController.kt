@@ -101,6 +101,14 @@ constructor(
         return getDisplayDeskConfig(displayId)?.activeDeskId ?: INACTIVE_DESK_ID
     }
 
+    /**
+     * Returns the IDs of the desks on the display whose ID is [displayId], in ascending order (the
+     * order the Overview numbers them in). Empty when the multiple desks feature is disabled.
+     */
+    fun getDeskIds(displayId: Int): List<Int> {
+        return getDisplayDeskConfig(displayId)?.deskIds?.toList()?.sorted() ?: emptyList()
+    }
+
     /** Returns whether a desk is currently active on the display with the given [displayId]. */
     @AnyThread
     fun isInDesktopMode(displayId: Int): Boolean {

@@ -35,6 +35,7 @@
     <string name="desktop_grid_automatic">Automatycznie</string>
     <string name="minimize_app_taskbar">Minimalizuj</string>
     <string name="move_to_new_desk_taskbar">Przenieś na nowy pulpit</string>
+    <string name="move_to_desk_taskbar">Przenieś na pulpit <xliff:g id="number" example="2">%1$d</xliff:g></string>
     <string name="open_in_new_desk_taskbar">Otwórz na nowym pulpicie</string>
     <string name="pc_phone_hub_label">CapivaConnect</string>
     <string name="pc_phone_hub_battery">CapivaConnect: bateria telefonu <xliff:g id="percent" example="84">%1$d</xliff:g>%%</string>

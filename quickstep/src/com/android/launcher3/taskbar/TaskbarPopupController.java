@@ -171,6 +171,9 @@ public class TaskbarPopupController implements TaskbarControllers.LoggableTaskba
                 && mControllers.taskbarDesktopModeController.shouldShowDesktopTasksInTaskbar(
                         mContext.getDisplayId())) {
             shortcuts.add(createNewDeskTaskbarShortcutFactory());
+            for (int i = 0; i < MoveToDeskTaskbarShortcut.MAX_DESKS; i++) {
+                shortcuts.add(createMoveToDeskTaskbarShortcutFactory(i));
+            }
             shortcuts.add(createMinimizeAppTaskbarShortcutFactory());
             shortcuts.add(createCloseAppTaskbarShortcutFactory());
         }
@@ -561,6 +564,36 @@ public class TaskbarPopupController implements TaskbarControllers.LoggableTaskba
             }
             return new NewDeskTaskbarShortcut<>(context, itemInfo, originalView, taskId,
                     mContext.getDisplayId());
+        };
+    }
+
+    /**
+     * PC: creates a factory for the "Move to Desktop N" item at [index] among the other desks of
+     * the display (the taskbar lists the windows of the active desk, so the others are the desks
+     * it is not). Returns no item for an app without a window or when there is no such desk.
+     */
+    SystemShortcut.Factory<BaseTaskbarContext> createMoveToDeskTaskbarShortcutFactory(int index) {
+        return (context, itemInfo, originalView) -> {
+            TaskbarRecentAppsController.TaskState state =
+                    mControllers.taskbarRecentAppsController.getTaskbarItemState(itemInfo);
+            if (state.getRunningAppState() == BubbleTextView.RunningAppState.NOT_RUNNING) {
+                return null;
+            }
+            Integer taskId = state.getTaskId();
+            if (taskId == null) {
+                return null;
+            }
+            int displayId = mContext.getDisplayId();
+            DesktopVisibilityController controller = DesktopVisibilityController.INSTANCE.get(
+                    mContext);
+            int activeDeskId = controller.getActiveDeskId(displayId);
+            List<Integer> deskIds = controller.getDeskIds(displayId);
+            if (deskIds.size() < 2 || index >= deskIds.size()
+                    || deskIds.get(index) == activeDeskId) {
+                return null;
+            }
+            return new MoveToDeskTaskbarShortcut<>(context, itemInfo, originalView, taskId,
+                    deskIds.get(index), index + 1, index);
         };
     }
 
