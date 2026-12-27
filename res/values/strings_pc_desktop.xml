@@ -55,6 +55,8 @@
     <string name="minimize_app_taskbar">Minimize</string>
     <!-- Menu item of a running app on the taskbar: creates a desk and moves its window there. [CHAR LIMIT=40] -->
     <string name="move_to_new_desk_taskbar">Move to new desk</string>
+    <!-- Menu item of a running app on the taskbar: moves its window to another desk. [CHAR LIMIT=40] -->
+    <string name="move_to_desk_taskbar">Move to Desktop <xliff:g id="number" example="2">%1$d</xliff:g></string>
     <!-- Menu item of an app without a window on the taskbar: creates a desk and opens the app there. [CHAR LIMIT=40] -->
     <string name="open_in_new_desk_taskbar">Open in new desk</string>
     <!-- Name and tooltip of CapivaConnect's button on the taskbar, which opens the phone panel. [CHAR LIMIT=40] -->
