@@ -84,6 +84,30 @@ class TaskbarInsetsControllerTest {
     private val mockController = mock<BubbleView.Controller>()
 
     @Test
+    fun collapsedAutoHide_clearsStaleButtonsAndUsesWindowFrame() {
+        val info = ViewTreeObserver.InternalInsetsInfo()
+        info.setTouchableInsets(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION)
+        info.touchableRegion.set(937, 1098, 1283, 1183)
+
+        val mode = TaskbarInsetsController.setCollapsedAutoHideTouchability(info, true)
+
+        assertThat(mode).isEqualTo(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_FRAME)
+        assertThat(info.touchableRegion.isEmpty).isTrue()
+        assertThat(info).isEqualTo(ViewTreeObserver.InternalInsetsInfo())
+    }
+
+    @Test
+    fun collapsedAutoHide_whenUntouchable_clearsStaleButtons() {
+        val info = ViewTreeObserver.InternalInsetsInfo()
+        info.touchableRegion.set(0, 0, 1920, 111)
+
+        val mode = TaskbarInsetsController.setCollapsedAutoHideTouchability(info, false)
+
+        assertThat(mode).isEqualTo(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION)
+        assertThat(info.touchableRegion.isEmpty).isTrue()
+    }
+
+    @Test
     @TaskbarMode(TRANSIENT)
     fun imeShowing_taskbarWindowUntouchable() {
         runOnTaskbarUiThreadSync {

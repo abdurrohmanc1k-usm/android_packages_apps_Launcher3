@@ -78,6 +78,18 @@ class TaskbarInsetsController(val context: TaskbarActivityContext) : LoggableTas
         private const val INDEX_RIGHT = 1
         private const val TAG = "TaskbarInsetsController"
 
+        /** The collapsed window is only the reveal strip; never include old button bounds. */
+        @VisibleForTesting
+        internal fun setCollapsedAutoHideTouchability(
+            info: ViewTreeObserver.InternalInsetsInfo,
+            canReveal: Boolean,
+        ): Int {
+            info.touchableRegion.setEmpty()
+            val mode = if (canReveal) TOUCHABLE_INSETS_FRAME else TOUCHABLE_INSETS_REGION
+            info.setTouchableInsets(mode)
+            return mode
+        }
+
         private fun Region.addBoundsToRegion(bounds: Rect?) {
             bounds?.let { op(it, Region.Op.UNION) }
         }
@@ -370,6 +382,28 @@ class TaskbarInsetsController(val context: TaskbarActivityContext) : LoggableTas
                 }
             val dragging = bubbleControllers.dragToBubbleController.isDragInProgress
             return bubbleBarVisible && !dragging
+        }
+
+        if (context.isAutoHideCollapsed) {
+            // The window has already been reduced to the edge strip. In FRAME mode the input
+            // dispatcher uses its actual bounds, not stale nav button or default regions.
+            val canReveal =
+                context.dragLayer.alpha >= AlphaUpdateListener.ALPHA_CUTOFF_THRESHOLD &&
+                    controllers.uiController.isTaskbarTouchable &&
+                    (!context.isNotificationShadeExpanded ||
+                        context.isTaskbarTouchableBehindNotificationShade()) &&
+                    !controllers.taskbarOverlayController.isAnySystemDragInProgress
+            debugTouchableRegion.lastSetTouchableInsets =
+                setCollapsedAutoHideTouchability(insetsInfo, canReveal)
+            debugTouchableRegion.lastSetTouchableReason = "Collapsed PC auto-hide strip"
+            if (canReveal) {
+                debugTouchableRegion.lastSetTouchableBounds.set(
+                    0, 0, context.deviceProfile.deviceProperties.widthPx, windowLayoutParams.height
+                )
+            } else {
+                debugTouchableRegion.lastSetTouchableBounds.setEmpty()
+            }
+            return
         }
 
         insetsInfo.touchableRegion.setEmpty()

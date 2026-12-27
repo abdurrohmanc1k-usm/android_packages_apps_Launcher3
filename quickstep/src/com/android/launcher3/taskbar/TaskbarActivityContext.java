@@ -2680,6 +2680,13 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
         return mIsAutoHide;
     }
 
+    /** Whether the PC taskbar window is currently reduced to its reveal strip. */
+    public boolean isAutoHideCollapsed() {
+        return mIsAutoHide && !mAutoHideRevealed && !isTaskbarWindowFullscreen()
+                && !isPhoneMode() && mWindowLayoutParams != null
+                && mWindowLayoutParams.height == getAutoHideWindowSize(mLastRequestedNonFullscreenSize);
+    }
+
     /**
      * The auto hide of the display of {@code windowContext}: its own value, else the plain one
      * (PcDisplaySettings).
