@@ -19,6 +19,7 @@ package com.android.launcher3.util.window
 import android.graphics.Rect
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
+import com.android.launcher3.DeviceProfile
 import com.android.launcher3.util.window.WindowManagerProxy.areBottomDisplayCutoutsSmallAndAtCorners
 import junit.framework.Assert.assertEquals
 import junit.framework.Assert.assertFalse
@@ -40,6 +41,13 @@ class WindowManagerProxyTest {
     private val bottomRightCutoutWithOffset = Rect(1864, 2364, 1990, 2500)
 
     private val maxWidthAndHeightOfSmallCutoutPx = 136
+
+    @Test
+    fun separatePcHotseat_centersWithoutTrailingInlineGap() {
+        assertEquals(560, DeviceProfile.calculateSeparatePcHotseatSpacing(1920, 820, 20))
+        assertEquals(200, DeviceProfile.calculateSeparatePcHotseatSpacing(1200, 820, 20))
+        assertEquals(0, DeviceProfile.calculateSeparatePcHotseatSpacing(600, 820, 20))
+    }
 
     @Test
     fun largeScreen_taskbarInline_doesNotInsetWorkspace() {

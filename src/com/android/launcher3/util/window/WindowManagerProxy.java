@@ -178,7 +178,9 @@ public class WindowManagerProxy {
         Resources systemRes = context.getResources();
         Configuration config = systemRes.getConfiguration();
 
-        boolean isLargeScreen = config.smallestScreenWidthDp > MIN_TABLET_WIDTH;
+        boolean isLargeScreen = config.smallestScreenWidthDp > MIN_TABLET_WIDTH
+                || (config.smallestScreenWidthDp == MIN_TABLET_WIDTH
+                        && isTouchFirstPcTabletUi(context));
         boolean isGesture = isGestureNav(context);
         boolean isPortrait = config.screenHeightDp > config.screenWidthDp;
         boolean isDefaultLandscape = isDefaultLandscape(context);
@@ -441,6 +443,7 @@ public class WindowManagerProxy {
      */
     public static boolean isTouchFirstPcTabletUi(Context context) {
         return Utilities.isDesktopFormFactor(context)
+                && getDisplayId(context) == DEFAULT_DISPLAY
                 && Settings.Global.getInt(context.getContentResolver(),
                         "pc_tablet_mode_switch_ui", 0) != 0
                 && Settings.Global.getInt(context.getContentResolver(),
@@ -519,9 +522,10 @@ public class WindowManagerProxy {
                 DEFAULT_DISPLAY);
     }
 
-    private int getDisplayId(Context displayInfoContext) {
+    private static int getDisplayId(Context displayInfoContext) {
         try {
-            return displayInfoContext.getDisplay().getDisplayId();
+            Display display = displayInfoContext.getDisplay();
+            return display == null ? DEFAULT_DISPLAY : display.getDisplayId();
         } catch (UnsupportedOperationException e) {
             return DEFAULT_DISPLAY;
         }

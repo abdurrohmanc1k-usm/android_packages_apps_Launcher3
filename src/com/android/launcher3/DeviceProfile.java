@@ -891,11 +891,12 @@ public class DeviceProfile {
                     && !mDeviceProperties.getDeviceConfiguration().isGestureMode()
                     && WindowManagerProxy.isTouchFirstPcTabletUi(context);
             if (separatePcNavigation && getHotseatProfile().getBarEndOffset() > 0) {
-                int iconsWidth = hotseatWidth - mHotseatProfile.getBorderSpace();
-                startSpacing = (mDeviceProperties.getAvailableWidthPx() - iconsWidth) / 2;
+                startSpacing = calculateSeparatePcHotseatSpacing(
+                        mDeviceProperties.getAvailableWidthPx(), hotseatWidth,
+                        mHotseatProfile.getBorderSpace());
                 endSpacing = startSpacing;
-            // Hotseat aligns to the left with inline nav buttons.
             } else if (getHotseatProfile().getBarEndOffset() > 0) {
+                // Hotseat aligns to the left with inline nav buttons.
                 startSpacing = getHotseatProfile().getInlineNavButtonsEndSpacingPx();
                 endSpacing = mDeviceProperties.getAvailableWidthPx() - hotseatWidth - startSpacing
                         + mHotseatProfile.getBorderSpace();
@@ -1015,6 +1016,13 @@ public class DeviceProfile {
             return getWorkspaceProfile().getIconToIconWidthForColumns(
                     mHotseatProfile.getColumnSpan()) - iconExtraSpacePx;
         }
+    }
+
+    /** Center the workspace icon row without retaining the trailing inline-nav gap. */
+    @VisibleForTesting
+    public static int calculateSeparatePcHotseatSpacing(int availableWidth, int hotseatWidth,
+            int borderSpace) {
+        return Math.max(0, (availableWidth - (hotseatWidth - borderSpace)) / 2);
     }
 
     /**
