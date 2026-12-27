@@ -59,4 +59,5 @@
     <string name="pc_bar_menu_settings">Configurações da barra de tarefas</string>
     <string name="pc_bar_menu_task_manager">Gerenciador de tarefas</string>
     <string name="added_to_desktop_toast">%1$s adicionado à área de trabalho</string>
+    <string name="taskbar_hover_preview_close">Fechar janela</string>
 </resources>
