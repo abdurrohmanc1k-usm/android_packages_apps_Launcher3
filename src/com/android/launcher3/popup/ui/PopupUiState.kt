@@ -31,11 +31,15 @@ data class DeepShortcutClickEvent(val item: ItemInfoWithIcon?, val iconBounds: R
     PopupClickEvent
 
 /** Data class which stores all the values we need to create a long press menu shortcut. */
-data class PopupItem(
+data class PopupItem
+@JvmOverloads
+constructor(
     val iconResId: Int,
     val labelResId: Int,
     val popupAction: () -> Unit,
     val category: PopupCategory,
+    /** PC: the label when it is not the plain [labelResId] text, as "Move to Desktop 2". */
+    val label: String? = null,
 )
 
 /** Defines the display style for the bottom sections of the popup menu. */

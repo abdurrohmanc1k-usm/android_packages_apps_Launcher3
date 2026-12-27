@@ -306,7 +306,8 @@ public class TaskbarPopupController implements TaskbarControllers.LoggableTaskba
                             },
                             shortcut.mIsCollapsible
                                     ? PopupCategory.SYSTEM_SHORTCUT
-                                    : PopupCategory.SYSTEM_SHORTCUT_FIXED)
+                                    : PopupCategory.SYSTEM_SHORTCUT_FIXED,
+                            shortcut.getFormattedLabel(context))
                     ).toList();
             container.showComposePopup(
                     systemShortcutPopups,
