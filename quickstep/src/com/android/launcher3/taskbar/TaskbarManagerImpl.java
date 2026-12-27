@@ -583,6 +583,7 @@ public class TaskbarManagerImpl {
     private final Map<String, Consumer<PerDisplayTaskbarResource>> mPerDisplaySettingActions =
             Map.of(
                     PcDisplaySettings.AUTO_HIDE, this::onAutoHideSettingChanged,
+                    PcDisplaySettings.AUTO_HIDE_MAXIMIZED_ONLY, this::onAutoHideSettingChanged,
                     PcBarSize.SETTING, this::onBarSizeSettingChanged,
                     PcBar.PINNED_LIMIT, resource -> withTaskbar(resource,
                             TaskbarActivityContext::onPinnedLimitChanged),
@@ -608,13 +609,17 @@ public class TaskbarManagerImpl {
     }
 
     /**
-     * The auto hide is read when the taskbar is made: a taskbar whose display has another value
-     * now is made again.
+     * The auto hide, and whether it is for maximized windows only, are read when the taskbar is
+     * made: a taskbar whose display has another value now is made again.
      */
     private void onAutoHideSettingChanged(PerDisplayTaskbarResource resource) {
         var activity = resource.getTaskbar();
-        boolean autoHide = TaskbarActivityContext.readAutoHide(resource.getWindowContext());
-        if (activity != null && activity.isAutoHide() != autoHide) {
+        Context windowContext = resource.getWindowContext();
+        boolean autoHide = TaskbarActivityContext.readAutoHide(windowContext);
+        boolean maximizedOnly =
+                autoHide && PcDisplaySettings.isAutoHideMaximizedOnly(windowContext);
+        if (activity != null && (activity.isAutoHide() != autoHide
+                || activity.isAutoHideMaximizedOnly() != maximizedOnly)) {
             recreateTaskbarForDisplay(resource, 0, "pcTaskbarAutoHide");
         }
     }

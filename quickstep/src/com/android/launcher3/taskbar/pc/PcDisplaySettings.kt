@@ -37,6 +37,19 @@ object PcDisplaySettings {
     /** Auto hide of the taskbar, off when unset. SystemUI's PcBarSettings keeps the name. */
     const val AUTO_HIDE = "pc_taskbar_autohide"
 
+    /**
+     * Whether the bars that auto hide do so only while a window fills the screen, with a slide, and
+     * stay shown otherwise. Off when unset: they hide over anything, at once. One value for the
+     * taskbar and the top bar of every display. SystemUI's PcBarSettings, the shell's DisplayLayout
+     * and Settings keep the same name.
+     */
+    const val AUTO_HIDE_MAXIMIZED_ONLY = "pc_autohide_maximized_only"
+
+    /** [AUTO_HIDE_MAXIMIZED_ONLY] of the user this launcher runs as. */
+    @JvmStatic
+    fun isAutoHideMaximizedOnly(context: Context): Boolean =
+        Settings.Secure.getInt(context.contentResolver, AUTO_HIDE_MAXIMIZED_ONLY, 0) != 0
+
     private val NOT_IN_KEY = Regex("[^a-z0-9_]")
 
     /** The Settings.Secure name of the option [name] for [display]. */

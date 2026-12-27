@@ -1289,6 +1289,18 @@ class PcBar(
         fun barRevealedKey(displayId: Int): String = keyOfDisplay(BAR_REVEALED, displayId)
 
         /**
+         * Settings.System, written by the shell while PcDisplaySettings.AUTO_HIDE_MAXIMIZED_ONLY is
+         * on: 1 while a window fills the screen of the display. The taskbar and the top bar that
+         * auto hide do so only then (SystemUI's PcBarSettings.WINDOW_FILLS_SCREEN keeps the same
+         * name).
+         */
+        const val WINDOW_FILLS_SCREEN = "pc_window_fills_screen"
+
+        @JvmStatic
+        fun windowFillsScreenKey(displayId: Int): String =
+            keyOfDisplay(WINDOW_FILLS_SCREEN, displayId)
+
+        /**
          * Settings.System, written by SystemUI's status window of the single bar:
          * [STATUS_EXIT_POINTER_ON] while the pointer is over it, else the time the pointer left it,
          * so each exit is a change.
