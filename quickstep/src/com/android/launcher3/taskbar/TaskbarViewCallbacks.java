@@ -26,6 +26,7 @@ import android.app.contextualsearch.ContextualSearchConfig;
 import android.app.contextualsearch.ContextualSearchManager;
 import android.content.Context;
 import android.graphics.Rect;
+import android.os.SystemClock;
 import android.view.GestureDetector;
 import android.view.HapticFeedbackConstants;
 import android.view.InputDevice;
@@ -59,6 +60,14 @@ public class TaskbarViewCallbacks {
     private final Rect mTempRect = new Rect();
     private final CustomActionsListener mCustomActionsListener;
 
+    /**
+     * A second click on the All Apps button this soon after the first is the same click arriving
+     * twice, not a request to close the menu: a log showed two clicks 44 and 52 ms apart, and the
+     * menu opened and closed at once each time (#606).
+     */
+    private static final long ALL_APPS_BUTTON_REPEAT_MS = 300;
+    private long mLastAllAppsButtonClickMs = -ALL_APPS_BUTTON_REPEAT_MS;
+
     public TaskbarViewCallbacks(TaskbarActivityContext activity, TaskbarControllers controllers,
             TaskbarView taskbarView) {
         mActivity = activity;
@@ -78,6 +87,11 @@ public class TaskbarViewCallbacks {
 
     /** Trigger All Apps button click action. */
     public void triggerAllAppsButtonClick(View v) {
+        long now = SystemClock.uptimeMillis();
+        if (now - mLastAllAppsButtonClickMs < ALL_APPS_BUTTON_REPEAT_MS) {
+            return;
+        }
+        mLastAllAppsButtonClickMs = now;
         InteractionJankMonitorWrapper.begin(v, Cuj.CUJ_LAUNCHER_OPEN_ALL_APPS,
                 /* tag= */ "TASKBAR_BUTTON");
         mActivity.getStatsLogManager().logger().log(LAUNCHER_TASKBAR_ALLAPPS_BUTTON_TAP);
