@@ -84,16 +84,35 @@ class TaskbarInsetsControllerTest {
     private val mockController = mock<BubbleView.Controller>()
 
     @Test
-    fun collapsedAutoHide_clearsStaleButtonsAndUsesWindowFrame() {
+    fun collapsedAutoHide_bouncerKeepsBackWindowFullHeight() {
+        assertThat(TaskbarActivityContext.getAutoHideWindowSizeForState(202, 6, true, false, true))
+            .isEqualTo(202)
+        assertThat(TaskbarActivityContext.getAutoHideWindowSizeForState(202, 6, true, false, false))
+            .isEqualTo(6)
+        assertThat(TaskbarActivityContext.getAutoHideWindowSizeForState(202, 6, true, true, false))
+            .isEqualTo(202)
+        assertThat(TaskbarActivityContext.getAutoHideWindowSizeForState(202, 6, false, false, false))
+            .isEqualTo(202)
+    }
+
+    @Test
+    fun collapsedAutoHide_clearsStaleButtonsAndUsesStrip() {
         val info = ViewTreeObserver.InternalInsetsInfo()
         info.setTouchableInsets(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION)
         info.touchableRegion.set(937, 1098, 1283, 1183)
 
-        val mode = TaskbarInsetsController.setCollapsedAutoHideTouchability(info, true)
+        val mode = TaskbarInsetsController.setCollapsedAutoHideTouchability(info, true, 1920, 6, 6)
 
-        assertThat(mode).isEqualTo(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_FRAME)
-        assertThat(info.touchableRegion.isEmpty).isTrue()
-        assertThat(info).isEqualTo(ViewTreeObserver.InternalInsetsInfo())
+        assertThat(mode).isEqualTo(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION)
+        assertThat(info.touchableRegion.bounds).isEqualTo(android.graphics.Rect(0, 0, 1920, 6))
+    }
+
+    @Test
+    fun collapsedAutoHide_duringResize_onlyBottomStripTouchable() {
+        val info = ViewTreeObserver.InternalInsetsInfo()
+        info.touchableRegion.set(0, 0, 1920, 202)
+        TaskbarInsetsController.setCollapsedAutoHideTouchability(info, true, 1920, 202, 6)
+        assertThat(info.touchableRegion.bounds).isEqualTo(android.graphics.Rect(0, 196, 1920, 202))
     }
 
     @Test
@@ -101,7 +120,7 @@ class TaskbarInsetsControllerTest {
         val info = ViewTreeObserver.InternalInsetsInfo()
         info.touchableRegion.set(0, 0, 1920, 111)
 
-        val mode = TaskbarInsetsController.setCollapsedAutoHideTouchability(info, false)
+        val mode = TaskbarInsetsController.setCollapsedAutoHideTouchability(info, false, 1920, 111, 6)
 
         assertThat(mode).isEqualTo(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION)
         assertThat(info.touchableRegion.isEmpty).isTrue()
