@@ -57,4 +57,5 @@
     <string name="icon_edit_image_failed">Não foi possível usar esta imagem.</string>
     <string name="pc_bar_menu_settings">Configurações da barra de tarefas</string>
     <string name="pc_bar_menu_task_manager">Gerenciador de tarefas</string>
+    <string name="added_to_desktop_toast">%1$s adicionado à área de trabalho</string>
 </resources>

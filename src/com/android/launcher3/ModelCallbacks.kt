@@ -61,6 +61,10 @@ class ModelCallbacks(private var launcher: Launcher) : BgDataModel.Callbacks {
     @VisibleForTesting var activeBindTask = AtomicReference(CancellationSignal())
 
     var synchronouslyBoundPages = IntSet()
+
+    /** Whether the home is on screen, as opposed to stopped behind other windows. */
+    val isHomeVisible: Boolean
+        get() = launcher.isStarted
     var pagesToBindSynchronously = IntSet()
     var stringCache: StringCache? = null
 

@@ -101,4 +101,6 @@
     <string name="pc_bar_menu_settings">Taskbar settings</string>
     <!-- Right click menu of the taskbar: opens the task manager. [CHAR LIMIT=40] -->
     <string name="pc_bar_menu_task_manager">Task Manager</string>
+    <!-- Toast after Send to desktop while the desktop is hidden behind other windows. [CHAR LIMIT=60] -->
+    <string name="added_to_desktop_toast">%1$s added to the desktop</string>
 </resources>
