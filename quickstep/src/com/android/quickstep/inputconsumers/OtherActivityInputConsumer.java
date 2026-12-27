@@ -36,6 +36,7 @@ import android.content.ContextWrapper;
 import android.content.Intent;
 import android.graphics.PointF;
 import android.util.Log;
+import android.provider.Settings;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.window.TransitionInfo;
@@ -105,6 +106,7 @@ public class OtherActivityInputConsumer extends ContextWrapper implements InputC
 
     private final boolean mIsDeferredDownTarget;
     private final boolean mIsDeferredDownDevice;
+    private final boolean mIsFourFingerSwipeForDesks;
     private final PointF mDownPos = new PointF();
     private final PointF mLastPos = new PointF();
     private int mActivePointerId = INVALID_POINTER_ID;
@@ -165,6 +167,11 @@ public class OtherActivityInputConsumer extends ContextWrapper implements InputC
                 DesktopVisibilityController.INSTANCE.get(base);
         mIsDeferredDownDevice = desktopVisibilityController.isInDesktopMode(
                 mDeviceState.getDisplayId());
+
+        // PC (#486): with this option on, SystemUI takes the four finger sideways swipe to switch
+        // desks while a desk is active, so it must not start Quick Switch here.
+        mIsFourFingerSwipeForDesks = mIsDeferredDownDevice && Settings.Secure.getInt(
+                base.getContentResolver(), "pc_touchpad_four_finger_desks", 0) == 1;
 
         mTouchSlop = mDeviceState.getTouchSlop();
         mSquaredTouchSlop = mDeviceState.getSquaredTouchSlop();
@@ -358,8 +365,12 @@ public class OtherActivityInputConsumer extends ContextWrapper implements InputC
                                 && mGestureState.isThreeFingerTrackpadGesture();
                         boolean noQuickstepForFourFingerGesture = !isLikelyToStartNewTask
                                 && mGestureState.isFourFingerTrackpadGesture();
+                        boolean noQuickSwitchForFourFingerDesks = mIsFourFingerSwipeForDesks
+                                && mGestureState.isFourFingerTrackpadGesture()
+                                && Math.abs(displacementX) > Math.abs(displacementY);
                         if (isHorizontalSwipeWhenDisabled || noQuickSwitchForThreeFingerGesture
-                                || noQuickstepForFourFingerGesture) {
+                                || noQuickstepForFourFingerGesture
+                                || noQuickSwitchForFourFingerDesks) {
                             forceCancelGesture(ev);
                             break;
                         }
