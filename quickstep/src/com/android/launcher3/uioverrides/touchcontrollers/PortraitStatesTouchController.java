@@ -23,12 +23,15 @@ import static com.android.launcher3.LauncherState.OVERVIEW;
 import static com.android.launcher3.MotionEventsUtils.isTrackpadMotionEvent;
 import static com.android.window.flags.Flags.betterDeskDeactivationInRecentsTransition;
 
+import android.provider.Settings;
+import android.view.InputDevice;
 import android.view.MotionEvent;
 
 import com.android.internal.jank.Cuj;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherState;
+import com.android.launcher3.Utilities;
 import com.android.launcher3.allapps.AllAppsTransitionController;
 import com.android.launcher3.states.StateAnimationConfig;
 import com.android.launcher3.testing.shared.ResourceUtils;
@@ -62,10 +65,11 @@ public class PortraitStatesTouchController extends AbstractStateChangeTouchContr
 
     @Override
     protected boolean canInterceptTouch(MotionEvent ev) {
-        // The swipe to all apps starts at the bottom edge (touchpad scrolls from anywhere): one
-        // that starts on the empty desktop opens nothing (issue #243).
+        // Keep the desktop's bottom-edge policy (issue #243), but allow touch-first tablet
+        // mode to open All Apps by swiping the workspace. Mouse input remains unchanged.
         boolean isNormal = mLauncher.isInState(NORMAL);
-        boolean interceptAnywhere = isNormal && (isTrackpadMotionEvent(ev) || isAtBottomEdge(ev));
+        boolean interceptAnywhere = isNormal && (isTrackpadMotionEvent(ev) || isAtBottomEdge(ev)
+                || isTouchFirstTabletSwipe(ev));
         if (mCurrentAnimation != null) {
             AllAppsTransitionController allAppsController = mLauncher.getAllAppsController();
             if (ev.getY() >= allAppsController.getShiftRange() * allAppsController.getProgress()
@@ -173,6 +177,17 @@ public class PortraitStatesTouchController extends AbstractStateChangeTouchContr
             sysUIProxy.updateContextualEduStats(
                     /* isTrackpadGesture= */ false, GestureType.ALL_APPS);
         }
+    }
+
+    private boolean isTouchFirstTabletSwipe(MotionEvent ev) {
+        return ev.isFromSource(InputDevice.SOURCE_TOUCHSCREEN)
+                && Utilities.isDesktopFormFactor(mLauncher)
+                // Keep the policy in sync with DesktopDisplayModeController. These settings
+                // are read directly to keep Launcher compatible with public-SDK builds.
+                && Settings.Global.getInt(mLauncher.getContentResolver(),
+                        "pc_tablet_mode_switch_ui", 0) != 0
+                && Settings.Global.getInt(mLauncher.getContentResolver(),
+                        "pc_tablet_mode", 0) != 0;
     }
 
     /**
