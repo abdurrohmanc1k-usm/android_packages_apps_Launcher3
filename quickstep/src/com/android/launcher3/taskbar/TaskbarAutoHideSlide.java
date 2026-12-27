@@ -33,8 +33,9 @@ import android.view.animation.PathInterpolator;
  * and curves: change them together.
  */
 class TaskbarAutoHideSlide {
-    private static final long SHOW_DURATION_MS = 220;
-    private static final long HIDE_DURATION_MS = 180;
+    // As the system slides its bars over a window in full screen (InsetsController).
+    private static final long SHOW_DURATION_MS = 275;
+    private static final long HIDE_DURATION_MS = 340;
 
     private final View mView;
     private final Runnable mOnHidden;
@@ -75,10 +76,7 @@ class TaskbarAutoHideSlide {
         ValueAnimator animator = ValueAnimator.ofFloat(from, to);
         mAnimator = animator;
         animator.setDuration(durationMs);
-        // Fast at first on the way in, gathering speed on the way out.
-        animator.setInterpolator(isHiding
-                ? new PathInterpolator(0.3f, 0f, 0.8f, 0.15f)
-                : new PathInterpolator(0.05f, 0.7f, 0.1f, 1f));
+        animator.setInterpolator(new PathInterpolator(0.4f, 0f, 0.2f, 1f));
         animator.addUpdateListener(a -> setOffset((float) a.getAnimatedValue()));
         animator.addListener(new AnimatorListenerAdapter() {
             @Override
