@@ -19,6 +19,7 @@ package com.android.quickstep.views
 import android.annotation.UserIdInt
 import android.app.WindowConfiguration.ACTIVITY_TYPE_STANDARD
 import android.app.WindowConfiguration.WINDOWING_MODE_FULLSCREEN
+import android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Rect
@@ -123,6 +124,17 @@ class RecentsViewUtilsTest {
             utils.foldFullscreenTasksIntoDesks(listOf(card, desk), { 1 }, true)
 
         assertThat(result).containsExactly(card, desk).inOrder()
+    }
+
+    @Test
+    fun foldFullscreenTasks_touchFirst_doesNotChangeFreeformGrouping() {
+        val task = createTask(TASK_ID_1, MY_PACKAGE_NAME_1, Process.myUserHandle().identifier)
+        task.key.setWindowingMode(WINDOWING_MODE_FREEFORM)
+        task.appBounds = Rect(0, 0, 100, 100)
+        val desk = DesktopTask(1, DEFAULT_DISPLAY, emptyList())
+        val result = utils.foldFullscreenTasksIntoDesks(listOf(SingleTask(task), desk), { 1 }, true)
+        assertThat(result).hasSize(1)
+        assertThat((result.single() as DesktopTask).tasks).containsExactly(task)
     }
 
     @Test

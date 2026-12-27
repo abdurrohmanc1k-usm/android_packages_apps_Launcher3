@@ -19,6 +19,7 @@ package com.android.quickstep.views
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM
+import android.app.WindowConfiguration.WINDOWING_MODE_FULLSCREEN
 import android.graphics.PointF
 import android.graphics.Rect
 import android.os.UserHandle
@@ -191,7 +192,8 @@ constructor(
         val fullscreenGroups =
             taskGroups.filterIsInstance<SingleTask>().filter {
                 it.task.appBounds != null &&
-                    !(keepDefaultDisplayFullscreen && it.displayId == DEFAULT_DISPLAY)
+                    !(keepDefaultDisplayFullscreen && it.displayId == DEFAULT_DISPLAY &&
+                        it.task.key.windowingMode == WINDOWING_MODE_FULLSCREEN)
             }
         if (fullscreenGroups.isEmpty()) {
             return taskGroups
