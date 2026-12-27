@@ -714,6 +714,7 @@ class PcBar(
 
     /** Hide the PC capsule on keyguard, without hiding the bouncer's Back button. */
     fun setNavPillVisible(visible: Boolean) {
+        if (navPillBackgroundVisible == visible) return
         navPillBackgroundVisible = visible
         applyNavPillVisibility()
     }

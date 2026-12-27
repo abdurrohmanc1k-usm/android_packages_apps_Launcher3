@@ -52,17 +52,27 @@ class NavbarButtonsViewControllerTest {
 
     @Test
     fun pcNavPill_keyguardHidesCapsule() {
-        assertThat(NavbarButtonsViewController.shouldShowPcNavPill(true, false)).isFalse()
+        assertThat(NavbarButtonsViewController.shouldShowPcNavPill(true, true, false, false)).isFalse()
     }
 
     @Test
     fun pcNavPill_unlockedShowsCapsule() {
-        assertThat(NavbarButtonsViewController.shouldShowPcNavPill(false, false)).isTrue()
+        assertThat(NavbarButtonsViewController.shouldShowPcNavPill(true, false, false, false)).isTrue()
+    }
+
+    @Test
+    fun pcNavPill_occludedBouncerHidesCapsule() {
+        assertThat(NavbarButtonsViewController.shouldShowPcNavPill(true, true, true, true)).isFalse()
+    }
+
+    @Test
+    fun pcNavPill_desktopModePreservesOriginalBackground() {
+        assertThat(NavbarButtonsViewController.shouldShowPcNavPill(false, true, false, true)).isTrue()
     }
 
     @Test
     fun pcNavPill_occludedKeyguardPreservesAppNavigation() {
-        assertThat(NavbarButtonsViewController.shouldShowPcNavPill(true, true)).isTrue()
+        assertThat(NavbarButtonsViewController.shouldShowPcNavPill(true, true, true, false)).isTrue()
     }
 
     @Test
