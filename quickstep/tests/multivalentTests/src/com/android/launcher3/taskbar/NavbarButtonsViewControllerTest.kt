@@ -51,6 +51,21 @@ class NavbarButtonsViewControllerTest {
         taskbarUnitTestRule.delegate { it.navbarButtonsViewController }
 
     @Test
+    fun pcNavPill_keyguardHidesCapsule() {
+        assertThat(NavbarButtonsViewController.shouldShowPcNavPill(true, false)).isFalse()
+    }
+
+    @Test
+    fun pcNavPill_unlockedShowsCapsule() {
+        assertThat(NavbarButtonsViewController.shouldShowPcNavPill(false, false)).isTrue()
+    }
+
+    @Test
+    fun pcNavPill_occludedKeyguardPreservesAppNavigation() {
+        assertThat(NavbarButtonsViewController.shouldShowPcNavPill(true, true)).isTrue()
+    }
+
+    @Test
     @TaskbarMode(THREE_BUTTONS)
     @MockUser(userType = UserType.MAIN, isUserUnlocked = false)
     fun userLocked_keyguardOccluded_homeButtonHidden() {

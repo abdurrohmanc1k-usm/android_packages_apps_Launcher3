@@ -97,6 +97,7 @@ import android.widget.LinearLayout;
 import android.widget.Space;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.LauncherAnimUtils;
@@ -545,7 +546,8 @@ public class NavbarButtonsViewController implements TaskbarControllers.LoggableT
         int navButtonSize = mContext.getResources().getDimensionPixelSize(
                 R.dimen.taskbar_nav_buttons_size);
         boolean isRtl = Utilities.isRtl(mContext.getResources());
-        if (!mContext.isPhoneMode()) {
+        // PC buttons have their own tile order and placement; the tablet offset can clip Back.
+        if (!mContext.isPhoneMode() && mContext.getPcBar() == null) {
             mPropertyHolders.add(new StatePropertyHolder(
                     mBackButton, flags -> mContext.isUserSetupComplete()
                     && ((flags & FLAG_ONLY_BACK_FOR_BOUNCER_VISIBLE) != 0
@@ -947,6 +949,19 @@ public class NavbarButtonsViewController implements TaskbarControllers.LoggableT
         for (int i = 0; i < count; i++) {
             mPropertyHolders.get(i).setState(mState, mContext.isGestureNav());
         }
+        PcBar pcBar = mContext.getPcBar();
+        if (pcBar != null) {
+            pcBar.setNavPillVisible(shouldShowPcNavPill(
+                    (mState & FLAG_KEYGUARD_VISIBLE) != 0,
+                    (mState & FLAG_KEYGUARD_OCCLUDED) != 0));
+        }
+    }
+
+    @VisibleForTesting
+    static boolean shouldShowPcNavPill(boolean keyguardVisible, boolean keyguardOccluded) {
+        // An app above keyguard still uses its usual navigation; authentication itself does not
+        // need an empty decorative pill, even when the bouncer's Back button is enabled.
+        return !keyguardVisible || keyguardOccluded;
     }
 
     private void updateNavButtonInAppDisplayProgressForSysui() {
