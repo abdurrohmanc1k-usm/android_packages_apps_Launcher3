@@ -15,12 +15,14 @@
  */
 package com.android.launcher3.allapps;
 
+import static com.android.launcher3.LauncherPrefs.ALLAPPS_THEMED_ICONS;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PC_LIBRARY_FOLDER;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PC_LIBRARY_HINT;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PC_LIBRARY_SWITCH;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PC_LIBRARY_TILES;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PC_LIBRARY_TITLE;
 import static com.android.launcher3.icons.BitmapInfo.FLAG_CUSTOM_SHAPE;
+import static com.android.launcher3.icons.BitmapInfo.FLAG_THEMED;
 import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
 import static com.android.launcher3.util.Executors.MODEL_EXECUTOR;
 
@@ -53,6 +55,7 @@ import com.android.launcher3.R;
 import com.android.launcher3.allapps.AlphabeticalAppsList.FastScrollSectionInfo;
 import com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem;
 import com.android.launcher3.allapps.BaseAllAppsAdapter.ViewHolder;
+import com.android.launcher3.icons.BitmapInfo.DrawableCreationFlags;
 import com.android.launcher3.model.LinuxApps;
 import com.android.launcher3.model.data.AppInfo;
 import java.util.ArrayList;
@@ -694,6 +697,16 @@ public final class PcAppLibrary {
         return color;
     }
 
+    /**
+     * The icon flags of an app drawn by the Start menu itself (a category's small icons, a
+     * folder preview, a dragged app): themed when "Use themed icons in drawer" is on, like the
+     * Start menu's app icons (BubbleTextView#shouldUseTheme), and in the chosen icon shape.
+     */
+    @DrawableCreationFlags
+    static int iconFlags(Context context) {
+        return ALLAPPS_THEMED_ICONS.get(context) ? FLAG_THEMED : FLAG_CUSTOM_SHAPE;
+    }
+
     static int fillColor(Context context) {
         int fill = 0x1fffffff;
         int attr = context.getResources()
@@ -1040,7 +1053,9 @@ public final class PcAppLibrary {
         void setApps(List<AppInfo> apps) {
             mIcons.clear();
             for (AppInfo app : apps) {
-                if (app.bitmap != null) mIcons.add(app.newIcon(getContext(), FLAG_CUSTOM_SHAPE));
+                if (app.bitmap != null) {
+                    mIcons.add(app.newIcon(getContext(), iconFlags(getContext())));
+                }
             }
             invalidate();
         }

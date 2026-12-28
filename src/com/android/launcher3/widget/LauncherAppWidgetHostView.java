@@ -324,6 +324,11 @@ public class LauncherAppWidgetHostView extends BaseLauncherAppWidgetHostView
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
         mIsScrollable = isTaggedAsScrollable() || checkScrollableRecursively(this);
+        // Only a widget whose content scrolls needs a mouse press and drag for itself, so only it
+        // waits for a long press held still before it moves. Any other widget moves on a press
+        // and drag like an app icon: a touchpad finger or a mouse that moves a few pixels during
+        // the long press never started a drag, and the widget could not be moved (#606).
+        mCustomEventsTouchHandler.setEnableMouseLongPressForDrag(mIsScrollable);
     }
 
     /**
