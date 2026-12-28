@@ -561,10 +561,17 @@ class PcBar(
     /**
      * The blur behind the frosted bar, in [barRect] with [radius] corners. A blur region follows
      * where it is drawn on each frame, and goes away on a frame that does not draw it (the bar
-     * hidden).
+     * hidden). Under a fully opaque bar (a maximized window with the opaque option) nothing of it
+     * shows, yet a blur region makes SurfaceFlinger compose every layer below on the GPU, a video
+     * included (#681): it is turned off until the bar is see-through again.
      */
     private fun drawBlur(canvas: Canvas, radius: Float, alpha: Int) {
         if (!isGlass) return
+        val isCovered = opaqueProgress >= 1f || Color.alpha(surfaceColor) == 255
+        if (isCovered) {
+            barBlur?.setVisible(false, false)
+            return
+        }
         val blur =
             barBlur
                 ?: context.dragLayer.viewRootImpl?.createBackgroundBlurDrawable()?.also {
@@ -572,6 +579,7 @@ class PcBar(
                     barBlur = it
                 }
                 ?: return
+        blur.setVisible(true, false)
         blur.setCornerRadius(radius)
         blur.alpha = alpha
         blur.setBounds(
