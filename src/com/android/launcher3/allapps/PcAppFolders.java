@@ -74,9 +74,9 @@ import org.json.JSONObject;
  * Folders in the App Library's alphabetical view, first in the grid.
  *
  * In Edit mode a hold on an app picks it up: dropped on another app it makes a folder of the two,
- * dropped on a folder it joins it, and dragged out of an open folder it leaves it. A folder of one
- * app is no folder, as on the home screen. A tap opens a folder over the apps, where a tap on its
- * name renames it.
+ * dropped on a folder it joins it, and dragged out of an open folder it leaves it. Dragged onto
+ * another app of an open folder it takes that app's place. A folder of one app is no folder, as
+ * on the home screen. A tap opens a folder over the apps, where a tap on its name renames it.
  *
  * Kept in the App Library's preferences, as lists of component#user.
  */
@@ -939,6 +939,19 @@ final class PcAppFolders {
             save(getContext());
         }
 
+        /** Stores the apps in the order shown; the keys of apps not installed keep their places. */
+        private void saveOrder() {
+            HashSet<String> shown = new HashSet<>();
+            for (AppInfo app : mApps) shown.add(key(app));
+            int next = 0;
+            for (int i = 0; i < mFolder.keys.size() && next < mApps.size(); i++) {
+                if (shown.contains(mFolder.keys.get(i))) {
+                    mFolder.keys.set(i, key(mApps.get(next++)));
+                }
+            }
+            save(getContext());
+        }
+
         void close() {
             if (mClosed) return;
             mClosed = true;
@@ -1013,9 +1026,11 @@ final class PcAppFolders {
             if (disallowIntercept) mDrag.letGo();
         }
 
-        /** Drags an app out of the folder, which takes it out. */
+        /** Drags an app out of the folder, which takes it out, or to another place in it. */
         final class PanelDrag extends Drag {
             private final int[] mAt = new int[2];
+            /** Whether the apps were moved and their order is not stored yet. */
+            private boolean mMoved;
 
             PanelDrag(ViewGroup host) {
                 super(host);
@@ -1047,17 +1062,38 @@ final class PcAppFolders {
 
             @Override
             void onMove(float x, float y) {
-                mCard.setAlpha(outside(x, y) ? 0.6f : 1f);
+                boolean out = outside(x, y);
+                mCard.setAlpha(out ? 0.6f : 1f);
+                if (!out) moveTo(cellAt(x, y));
+            }
+
+            /** Puts the app picked up in the place of target; the apps between move over. */
+            private void moveTo(View target) {
+                if (target == null || target == mCell || appOf(target) == null) return;
+                int from = mGrid.indexOfChild(mCell);
+                int to = mGrid.indexOfChild(target);
+                if (from < 0 || to < 0) return;
+                mGrid.removeViewAt(from);
+                mGrid.addView(mCell, to);
+                mApps.add(to, mApps.remove(from));
+                mMoved = true;
             }
 
             @Override
             void onDrop(float x, float y) {
-                if (outside(x, y)) remove(mApp);
+                if (!outside(x, y)) return;
+                // Taken out after moving others: the order shown is the one kept.
+                if (mMoved) saveOrder();
+                mMoved = false;
+                remove(mApp);
             }
 
             @Override
             void onEnd() {
                 mCard.setAlpha(1f);
+                if (!mMoved) return;
+                mMoved = false;
+                saveOrder();
             }
         }
     }

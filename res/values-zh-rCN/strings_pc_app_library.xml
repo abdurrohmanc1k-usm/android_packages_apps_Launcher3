@@ -98,7 +98,7 @@
     <!-- Line over the apps of the app drawer in Edit mode: how to make a folder. [CHAR LIMIT=80] -->
     <string name="all_apps_library_edit_hint">按住一个应用并拖到另一个应用上即可创建文件夹</string>
     <!-- Line in a folder opened in Edit mode: how to take an app out of it. [CHAR LIMIT=80] -->
-    <string name="all_apps_library_folder_hint">将应用拖出即可移出文件夹</string>
+    <string name="all_apps_library_folder_hint">拖动应用可调整位置，拖出即可移出文件夹</string>
     <!-- Setting: the view the app drawer shows when it opens. [CHAR LIMIT=40] -->
     <string name="drawer_default_view_title">应用抽屉默认视图</string>
     <string-array name="drawer_default_view_entries">
