@@ -1578,7 +1578,9 @@ public class TaskbarViewController implements TaskbarControllers.LoggableTaskbar
                 "ALPHA_INDEX_RECENTS_DISABLED",
                 "ALPHA_INDEX_NOTIFICATION_EXPANDED",
                 "ALPHA_INDEX_ASSISTANT_INVOKED",
-                "ALPHA_INDEX_SMALL_SCREEN");
+                "ALPHA_INDEX_SMALL_SCREEN",
+                "ALPHA_INDEX_BUBBLE_BAR",
+                "ALPHA_INDEX_RECREATE");
 
         mModelCallbacks.dumpLogs(prefix + "\t", pw);
     }

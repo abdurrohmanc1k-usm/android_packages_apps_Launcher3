@@ -1677,6 +1677,15 @@ public class BubbleBarViewController {
         pw.println("  mBubbleBarTranslationY.value: " + mBubbleBarTranslationY.value);
         pw.println("  mBubbleBarSwipeUpTranslationY: " + mBubbleBarSwipeUpTranslationY);
         pw.println("  mOverflowAdded: " + mOverflowAdded);
+        if (mBarView != null && mTaskbarViewPropertiesProvider != null) {
+            // What adjustTaskbarToBubbleBarState compares to hide the taskbar icons (#606).
+            int[] expandedLeftRight = mBarView.computeBubbleBarExpandedLeftRight();
+            pw.println("  taskbarIconsBounds: "
+                    + mTaskbarViewPropertiesProvider.getTaskbarIconsBounds());
+            pw.println("  expandedLeftRight: " + expandedLeftRight[0] + ", "
+                    + expandedLeftRight[1]);
+            pw.println("  isIntersectingPersistentTaskbar: " + isIntersectingPersistentTaskbar());
+        }
         if (mBarView != null) {
             mBarView.dump(pw);
         } else {
