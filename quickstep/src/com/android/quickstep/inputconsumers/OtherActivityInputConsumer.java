@@ -322,9 +322,15 @@ public class OtherActivityInputConsumer extends ContextWrapper implements InputC
                 boolean isTrackpadGesture = mGestureState.isTrackpadGesture();
                 float squaredHypot = squaredHypot(displacementX, displacementY);
                 boolean isInExtendedSlopRegion = mGestureState.isInExtendedSlopRegion();
-                boolean passedSlop = isTrackpadGesture
+                // PC (#486): a touchpad swipe passes the slop on its first move, before its
+                // direction shows. A four finger swipe that may switch desks waits for a full slop,
+                // as SystemUI does, or Quick Switch takes the sideways swipe away from it.
+                boolean isFourFingerDirectionUnknown = mIsFourFingerSwipeForDesks
+                        && mGestureState.isFourFingerTrackpadGesture()
+                        && squaredHypot < mSquaredTouchSlop;
+                boolean passedSlop = !isFourFingerDirectionUnknown && (isTrackpadGesture
                         || (squaredHypot >= mSquaredTouchSlop
-                        && !isInExtendedSlopRegion);
+                        && !isInExtendedSlopRegion));
                 if (!mPassedSlopOnThisGesture && passedSlop) {
                     mPassedSlopOnThisGesture = true;
                 }
