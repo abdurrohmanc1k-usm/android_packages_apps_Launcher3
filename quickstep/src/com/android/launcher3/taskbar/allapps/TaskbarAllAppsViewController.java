@@ -99,9 +99,13 @@ final class TaskbarAllAppsViewController {
 
         Optional.ofNullable(mTaskbarSharedState).ifPresent(s -> s.allAppsVisible = true);
         mNavbarButtonsViewController.setSlideInViewVisible(true);
+        // The Start menu opens with its taskbar, also over a window in full screen (#606).
+        mTaskbarControllers.taskbarActivityContext.applyForciblyShownFlagWhileAllAppsOpen(true);
         mSlideInView.setOnCloseBeginListener(() -> {
             Optional.ofNullable(mTaskbarSharedState).ifPresent(s -> s.allAppsVisible = false);
             mNavbarButtonsViewController.setSlideInViewVisible(false);
+            mTaskbarControllers.taskbarActivityContext.applyForciblyShownFlagWhileAllAppsOpen(
+                    false);
             AbstractFloatingView.closeOpenContainer(
                     mContext, AbstractFloatingView.TYPE_ACTION_POPUP);
 
