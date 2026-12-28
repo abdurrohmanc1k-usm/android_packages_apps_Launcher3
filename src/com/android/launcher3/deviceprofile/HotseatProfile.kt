@@ -144,6 +144,7 @@ data class HotseatProfile(
             isScalableGrid: Boolean,
             isVerticalBarLayout: Boolean,
             numShownHotseatIconsParam: Int,
+            hasSeparateNavButtons: Boolean = false,
         ): HotseatWithBorderAndSpace {
             if (!isScalableGrid)
                 return HotseatWithBorderAndSpace(
@@ -233,13 +234,19 @@ data class HotseatProfile(
                 )
             }
 
+            // Touch-first PC Home shows the nav buttons on their own row below the hotseat: keep
+            // the inline reservation (the taskbar in apps still uses it) out of the icon count.
+            val navButtonsOnOwnRow =
+                hasSeparateNavButtons && hotseatProfileInitialValues.barEndOffset > 0
+            val navButtonsSpacePx =
+                if (navButtonsOnOwnRow) 0 else hotseatProfileInitialValues.barEndOffset
+            val navButtonsBorder = if (navButtonsOnOwnRow) 0 else 1
+
             // The side space with inline buttons should be what is defined in
             // InvariantDeviceProfile
             val sideSpacePx: Int = hotseatProfileInitialValues.inlineNavButtonsEndSpacingPx
             val maxHotseatWidthPx: Int =
-                (deviceProperties.availableWidthPx -
-                    sideSpacePx -
-                    hotseatProfileInitialValues.barEndOffset)
+                (deviceProperties.availableWidthPx - sideSpacePx - navButtonsSpacePx)
             var maxHotseatIconsWidthPx: Int =
                 maxHotseatWidthPx -
                     (if (hotseatProfileInitialValues.isQsbInline) hotseatQsbWidth else 0)
@@ -247,7 +254,7 @@ data class HotseatProfile(
                 calculateHotseatBorderSpace(
                     maxHotseatIconsWidthPx,
                     (if (hotseatProfileInitialValues.isQsbInline) 1
-                    else 0) + /* border between nav buttons and first icon */ 1,
+                    else 0) + /* border between nav buttons and first icon */ navButtonsBorder,
                     numShownHotseatIcons = numShownHotseatIcons,
                     workspaceProfile = workspaceProfile,
                     maxIconSpacePx = hotseatProfileInitialValues.maxIconSpacePx,
@@ -306,7 +313,7 @@ data class HotseatProfile(
                     calculateHotseatBorderSpace(
                         maxHotseatIconsWidthPx,
                         (if (hotseatProfileInitialValues.isQsbInline) 1
-                        else 0) + /* border between nav buttons and first icon */ 1,
+                        else 0) + /* border between nav buttons and first icon */ navButtonsBorder,
                         numShownHotseatIcons = numShownHotseatIcons,
                         workspaceProfile = workspaceProfile,
                         maxIconSpacePx = hotseatProfileInitialValues.maxIconSpacePx,
@@ -375,6 +382,7 @@ data class HotseatProfile(
             deviceProperties: DeviceProperties,
             panelCount: Int,
             mIsScalableGrid: Boolean,
+            hasSeparateNavButtons: Boolean,
         ): HotseatProfile {
 
             val hotseatWithBorderAndSpace =
@@ -387,6 +395,7 @@ data class HotseatProfile(
                     isScalableGrid = mIsScalableGrid,
                     isVerticalBarLayout = isVerticalBarLayout,
                     numShownHotseatIconsParam = displayOptionSpec.numShownHotseatIcons,
+                    hasSeparateNavButtons = hasSeparateNavButtons,
                 )
 
             return HotseatProfile(

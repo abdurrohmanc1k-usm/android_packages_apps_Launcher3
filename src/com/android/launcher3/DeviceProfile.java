@@ -453,7 +453,8 @@ public class DeviceProfile {
                 /*displayOptionSpec*/ displayOptionSpec,
                 /*deviceProperties*/ mDeviceProperties,
                 /*panelCount*/ getPanelCount(),
-                /*mIsScalableGrid*/ mIsScalableGrid
+                /*mIsScalableGrid*/ mIsScalableGrid,
+                /*hasSeparateNavButtons*/ hasSeparatePcNavigation(context)
         );
 
         mDropTargetProfile = DropTargetProfile
@@ -886,11 +887,7 @@ public class DeviceProfile {
             int endSpacing;
             // The PC tablet workspace has a separate nav pill, so center its own hotseat.
             // Keep the profile's inline reservation for the actual taskbar in apps.
-            boolean separatePcNavigation =
-                    !mDeviceProperties.getDeviceConfiguration().isExternalDisplay()
-                    && !mDeviceProperties.getDeviceConfiguration().isGestureMode()
-                    && WindowManagerProxy.isTouchFirstPcTabletUi(context);
-            if (separatePcNavigation && getHotseatProfile().getBarEndOffset() > 0) {
+            if (hasSeparatePcNavigation(context) && getHotseatProfile().getBarEndOffset() > 0) {
                 startSpacing = calculateSeparatePcHotseatSpacing(
                         mDeviceProperties.getAvailableWidthPx(), hotseatWidth,
                         mHotseatProfile.getBorderSpace());
@@ -1016,6 +1013,16 @@ public class DeviceProfile {
             return getWorkspaceProfile().getIconToIconWidthForColumns(
                     mHotseatProfile.getColumnSpan()) - iconExtraSpacePx;
         }
+    }
+
+    /**
+     * Touch-first PC Home draws the navigation buttons on their own row below the hotseat, so the
+     * hotseat neither reserves their space nor needs to align next to them.
+     */
+    private boolean hasSeparatePcNavigation(Context context) {
+        return !mDeviceProperties.getDeviceConfiguration().isExternalDisplay()
+                && !mDeviceProperties.getDeviceConfiguration().isGestureMode()
+                && WindowManagerProxy.isTouchFirstPcTabletUi(context);
     }
 
     /** Center the workspace icon row without retaining the trailing inline-nav gap. */
