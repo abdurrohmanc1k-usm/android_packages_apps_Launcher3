@@ -80,7 +80,7 @@ public class TaskbarHoverToolTipController implements View.OnHoverListener {
     private final ViewGroup mContainer;
     private final View mHoverView;
     private final ArrowTipView mHoverToolTipView;
-    private final ArrowTipView mHoverPreviewView;
+    private final HoverPreviewView mHoverPreviewView;
     private final Runnable mClosePreviewRunnable = this::closeHoverPreview;
     private final int mYOffset;
     // Bumped on every hover enter and exit, so a late thumbnail load can tell it is stale.
@@ -119,7 +119,7 @@ public class TaskbarHoverToolTipController implements View.OnHoverListener {
                 });
 
         mHoverPreviewView = new HoverPreviewView(arrowContextWrapper);
-        mHoverPreviewView.setOnHoverListener(this::onPreviewHover);
+        mHoverPreviewView.setPointerListener(this::onPreviewHover);
         mHoverPreviewView.setAlpha(0);
         // Other things close the card too (closing every floating view when an app opens or
         // closes): it must give the screen back whoever closes it.
@@ -164,6 +164,10 @@ public class TaskbarHoverToolTipController implements View.OnHoverListener {
             }
             maybeRevealHoverToolTip();
             maybeRevealHoverPreview();
+        } else if (event.getAction() == ACTION_HOVER_MOVE && mHoverPreviewView.isOpen()) {
+            // Coming back from the preview, the icon gets its enter before the preview gets its
+            // exit, which schedules the close again.
+            cancelPreviewClose();
         }
         return false;
     }
@@ -297,7 +301,7 @@ public class TaskbarHoverToolTipController implements View.OnHoverListener {
         mActivity.getControllers().taskbarInsetsController.setHoverPreviewView(mHoverPreviewView);
         // The preview is taller than the taskbar window, which clipped it to a thin strip.
         mActivity.setTaskbarWindowFullscreen(true, TASKBAR_WINDOW_HOVER_PREVIEW);
-        ((HoverPreviewView) mHoverPreviewView).showAbove(iconViewBounds.centerX(),
+        mHoverPreviewView.showAbove(iconViewBounds.centerX(),
                 mContainer.getTop() - mYOffset);
     }
 
@@ -364,7 +368,6 @@ public class TaskbarHoverToolTipController implements View.OnHoverListener {
         int padding = view.getPaddingLeft() + view.getPaddingRight();
         view.setLayoutParams(new LinearLayout.LayoutParams(cellWidth + padding,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
-        view.setOnHoverListener(this::onPreviewHover);
         view.setOnClickListener(v -> onPreviewItemClicked(item.taskId));
         view.findViewById(R.id.close).setOnClickListener(
                 v -> onPreviewItemClosed(view, item.taskId));
@@ -404,8 +407,26 @@ public class TaskbarHoverToolTipController implements View.OnHoverListener {
 
     /** The preview card: takes pointer input instead of closing on the first touch. */
     private static final class HoverPreviewView extends ArrowTipView {
+        private View.OnHoverListener mPointerListener;
+
         HoverPreviewView(Context context) {
             super(context, /* isPointingUp= */ false, R.layout.taskbar_hover_preview);
+        }
+
+        /** Told when the pointer enters, moves over or leaves the card, children included. */
+        void setPointerListener(View.OnHoverListener listener) {
+            mPointerListener = listener;
+        }
+
+        @Override
+        protected boolean dispatchHoverEvent(MotionEvent event) {
+            // A window and its close button take the hover as the pointer moves over them, which
+            // sends the card and the window an exit while the pointer is still on the card. Only
+            // the events the parent hands to the card say where the pointer really is.
+            if (mPointerListener != null) {
+                mPointerListener.onHover(this, event);
+            }
+            return super.dispatchHoverEvent(event);
         }
 
         @Override
