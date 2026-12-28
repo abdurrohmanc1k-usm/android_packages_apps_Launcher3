@@ -20,6 +20,7 @@ import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PC_LIBR
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PC_LIBRARY_SWITCH;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PC_LIBRARY_TILES;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PC_LIBRARY_TITLE;
+import static com.android.launcher3.icons.BitmapInfo.FLAG_CUSTOM_SHAPE;
 import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
 import static com.android.launcher3.util.Executors.MODEL_EXECUTOR;
 
@@ -1039,7 +1040,7 @@ public final class PcAppLibrary {
         void setApps(List<AppInfo> apps) {
             mIcons.clear();
             for (AppInfo app : apps) {
-                if (app.bitmap != null) mIcons.add(app.bitmap.newIcon(getContext()));
+                if (app.bitmap != null) mIcons.add(app.newIcon(getContext(), FLAG_CUSTOM_SHAPE));
             }
             invalidate();
         }
