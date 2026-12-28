@@ -24,6 +24,7 @@ import static com.android.launcher3.BubbleTextView.DISPLAY_TASKBAR;
 import static com.android.launcher3.Flags.enableCursorDrivenWorkflows;
 import static com.android.launcher3.Flags.enableLauncherIconShapes;
 import static com.android.launcher3.LauncherAnimUtils.getScaleProperty;
+import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_HOTSEAT;
 import static com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APP_GROUP;
 import static com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_FOLDER;
 import static com.android.launcher3.Utilities.dpToPx;
@@ -35,7 +36,9 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.content.res.Resources;
+import android.content.res.TypedArray;
 import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.PointF;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
@@ -143,6 +146,12 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
 
     // Only non-null when the corresponding Folder is open.
     @Nullable private FolderIcon mLeaveBehindFolderIcon;
+
+    // App folders on the taskbar (#606): the pinned app or folder a drop would make a folder with
+    // or go into, drawn with a folder's background behind it. Set by the drag and drop controller.
+    @Nullable private View mFolderDropTarget;
+    private final Paint mFolderDropPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Rect mPinnedIconRect = new Rect();
 
     // Only non-null when device supports having an All Apps button.
     private final TaskbarAllAppsButtonContainer mAllAppsButtonContainer;
@@ -265,6 +274,12 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
 
         mFolderLeaveBehindColor = Themes.getAttrColor(mActivityContext,
                 android.R.attr.textColorTertiary);
+        // The color of a folder icon's background, as PreviewBackground takes it.
+        TypedArray folderPreview = mActivityContext.getTheme().obtainStyledAttributes(
+                R.styleable.FolderIconPreview);
+        mFolderDropPaint.setColor(
+                folderPreview.getColor(R.styleable.FolderIconPreview_folderPreviewColor, 0));
+        folderPreview.recycle();
 
         // Needed to draw folder leave-behind when opening one.
         setWillNotDraw(false);
@@ -1959,9 +1974,56 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
 
     // End FolderIconParent implemented methods.
 
+    /**
+     * Draws a folder's background behind {@code target}, a pinned app or folder an app dropped now
+     * would make a folder with or go into (#606), or clears it when null.
+     */
+    public void setFolderDropTarget(@Nullable View target) {
+        if (mFolderDropTarget == target) return;
+        mFolderDropTarget = target;
+        invalidate();
+    }
+
+    /**
+     * The pinned app or taskbar folder under {@code point}, in drag layer coordinates, whose middle
+     * is at most {@code radiusFactor} of its width away from the point, or null. Only the icons
+     * this view lays out itself: none with the icon container (enableTaskbarIconContainer).
+     */
+    @Nullable
+    public View findPinnedIconAt(@NonNull float[] point, float radiusFactor) {
+        if (mHotseatIconsContainer != null) return null;
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child.getVisibility() != VISIBLE || !isPinnedIcon(child)) continue;
+            mActivityContext.getDragLayer().getDescendantRectRelativeToSelf(child, mPinnedIconRect);
+            float distance = Math.abs(point[0] - mPinnedIconRect.exactCenterX());
+            if (distance <= mPinnedIconRect.width() * radiusFactor) {
+                return child;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isPinnedIcon(View view) {
+        return (view instanceof BubbleTextView || view instanceof FolderIcon)
+                && view.getTag() instanceof ItemInfo info
+                && info.id != ItemInfo.NO_ID
+                && info.container == CONTAINER_HOTSEAT;
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        View folderDropTarget = mFolderDropTarget;
+        if (folderDropTarget != null && folderDropTarget.getParent() == this) {
+            float radius = Math.min(folderDropTarget.getWidth(), folderDropTarget.getHeight()) / 2f;
+            float centerX = folderDropTarget.getLeft() + folderDropTarget.getTranslationX()
+                    + folderDropTarget.getWidth() / 2f;
+            float centerY = folderDropTarget.getTop() + folderDropTarget.getTranslationY()
+                    + folderDropTarget.getHeight() / 2f;
+            ThemeManager.INSTANCE.get(mActivityContext).getFolderShape().drawShape(canvas,
+                    centerX - radius, centerY - radius, radius, mFolderDropPaint);
+        }
         if (mLeaveBehindFolderIcon != null) {
             canvas.save();
             canvas.translate(

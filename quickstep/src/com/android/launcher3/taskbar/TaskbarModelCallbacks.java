@@ -181,6 +181,22 @@ public class TaskbarModelCallbacks implements
         getTaskbarUiThread().execute(() -> bindWorkspaceItemsUpdated(updates));
     }
 
+    /**
+     * Updates the model for a drop on a pinned app or folder (#606): {@code movedOut} went from the
+     * hotseat into a folder, and {@code added} are new hotseat items (the folder a drop made). The
+     * dragged icon's view is already gone, so the items moved out are taken off by id rather than
+     * found through their views as {@link #updateItemsForDragAndDrop} does.
+     */
+    public void updateItemsForFolderDrop(
+            @NonNull Set<ItemInfo> movedOut, @NonNull Set<ItemInfo> added) {
+        getTaskbarUiThread().execute(() -> {
+            boolean removed = handleItemsRemoved(ItemInfoMatcher.ofItems(movedOut));
+            if (handleItemsAdded(added) || removed) {
+                commitItemsToUI();
+            }
+        });
+    }
+
     @UiThread
     private void bindWorkspaceItemsUpdated(@NonNull Set<ItemInfo> updates) {
         Preconditions.assertTaskbarUiThread();

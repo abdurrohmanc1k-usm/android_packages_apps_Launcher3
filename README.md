@@ -179,6 +179,20 @@ button (`TaskbarView.calculatePcMaxNumIcons`), and both are counted again when t
 status area change width. A fixed 15 or 20 is the user's choice and can reach the other parts on a
 narrow screen.
 
+### App folders on the taskbar
+
+Settings > System > Taskbar > App folders on the taskbar (Settings.Secure `pc_taskbar_folders`, off
+when unset, #606; `PcBar.isTaskbarFoldersEnabled`, read when a drag reaches the bar). With it on, an
+app dragged from the bar or from the Start menu and dropped on the middle of a pinned app makes a
+folder of the two in that app's place (empty title, like a new desktop folder); dropped on a taskbar
+folder it goes into it. A folder takes an app even when the bar has no room for one more pinned app.
+While the pointer is on the middle of an icon, a folder's background shows behind it
+(`TaskbarView.setFolderDropTarget`) and the drop slot stays where it is; over the rest of an icon the
+slot moves after 300 ms, so the icon does not slide away on the way to its middle
+(`TaskbarViewDragDropController.PinningDropTarget`). The folders are hotseat folders in the launcher's
+database, so they stay after a restart and open like the bar's other folders. Off, a drop only pins or
+moves the app, as before. Only the bar's own icons take part, not the pinned apps' overflow.
+
 ## Linux apps
 
 The Linux apps of the containers (PcTerminal and PcWayland, `packages/apps/PcWayland`) show as apps of
