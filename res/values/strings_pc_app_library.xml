@@ -97,8 +97,8 @@
     <string name="all_apps_library_edit_done">Done</string>
     <!-- Line over the apps of the app drawer in Edit mode: how to make a folder. [CHAR LIMIT=80] -->
     <string name="all_apps_library_edit_hint">Hold an app and drop it on another to make a folder</string>
-    <!-- Line in a folder opened in Edit mode: how to take an app out of it. [CHAR LIMIT=80] -->
-    <string name="all_apps_library_folder_hint">Drag an app out to take it out of the folder</string>
+    <!-- Line in a folder opened in Edit mode: how to move an app in it or take it out. [CHAR LIMIT=80] -->
+    <string name="all_apps_library_folder_hint">Drag an app to move it, or out of the folder to take it out</string>
     <!-- Setting: the view the app drawer shows when it opens. [CHAR LIMIT=40] -->
     <string name="drawer_default_view_title">Open the app drawer in</string>
     <string-array name="drawer_default_view_entries">

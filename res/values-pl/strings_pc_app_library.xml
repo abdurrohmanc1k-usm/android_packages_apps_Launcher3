@@ -56,7 +56,7 @@
     <string name="all_apps_library_edit">Edytuj</string>
     <string name="all_apps_library_edit_done">Gotowe</string>
     <string name="all_apps_library_edit_hint">Przytrzymaj aplikację i upuść ją na inną, aby utworzyć folder</string>
-    <string name="all_apps_library_folder_hint">Przeciągnij aplikację poza folder, aby ją z niego usunąć</string>
+    <string name="all_apps_library_folder_hint">Przeciągnij aplikację, aby ją przesunąć, lub poza folder, aby ją z niego usunąć</string>
     <string name="drawer_default_view_title">Domyślny widok listy aplikacji</string>
     <string-array name="drawer_default_view_entries">
         <item>Ostatnio używany</item>
