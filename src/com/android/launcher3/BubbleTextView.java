@@ -32,6 +32,7 @@ import static com.android.launcher3.graphics.AutomatedIconDelegate.newAutomatedI
 import static com.android.launcher3.graphics.PreloadIconDelegate.extractPreloadDelegate;
 import static com.android.launcher3.graphics.PreloadIconDelegate.hasPendingAnimationCompleted;
 import static com.android.launcher3.graphics.PreloadIconDelegate.newPendingIcon;
+import static com.android.launcher3.icons.BitmapInfo.FLAG_CUSTOM_SHAPE;
 import static com.android.launcher3.icons.BitmapInfo.FLAG_NO_BADGE;
 import static com.android.launcher3.icons.BitmapInfo.FLAG_SKIP_USER_BADGE;
 import static com.android.launcher3.icons.BitmapInfo.FLAG_THEMED;
@@ -688,7 +689,9 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     @DrawableCreationFlags
     public int getIconCreationFlagsForInfo(ItemInfoWithIcon info) {
         // Set nonPendingIcon acts as a restart which should refresh the flag state when applicable.
-        int flags = shouldUseTheme() ? FLAG_THEMED : 0;
+        // Surfaces that do not use the icon theme (all apps, the Start menu) still follow the
+        // chosen icon shape.
+        int flags = shouldUseTheme() ? FLAG_THEMED : FLAG_CUSTOM_SHAPE;
         // Remove badge on icons smaller than 48dp. Except for in 2026 refresh which uses 40dp
         // for small icon.
         if (mHideBadge || mDisplay == DISPLAY_SEARCH_RESULT_SMALL) {

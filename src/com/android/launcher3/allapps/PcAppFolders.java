@@ -17,6 +17,7 @@ package com.android.launcher3.allapps;
 
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PC_LIBRARY_FOLDER;
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_PC_LIBRARY_HINT;
+import static com.android.launcher3.icons.BitmapInfo.FLAG_CUSTOM_SHAPE;
 
 import android.content.Context;
 import android.content.res.TypedArray;
@@ -451,7 +452,7 @@ final class PcAppFolders {
             mShape = folderShape(context);
             for (AppInfo app : apps) {
                 if (mIcons.size() == PREVIEW_APPS) break;
-                if (app.bitmap != null) mIcons.add(app.bitmap.newIcon(context));
+                if (app.bitmap != null) mIcons.add(app.newIcon(context, FLAG_CUSTOM_SHAPE));
             }
         }
 
@@ -634,7 +635,7 @@ final class PcAppFolders {
             ((BubbleTextView) mCell).getIconBounds(mIcon);
             mIcon.offset(cell[0], cell[1]);
             offsetIn(mHost, mLayer, mOffset);
-            mGhost = app.bitmap.newIcon(mHost.getContext());
+            mGhost = app.newIcon(mHost.getContext(), FLAG_CUSTOM_SHAPE);
             mLayer.getOverlay().add(mGhost);
             mCell.setAlpha(0.3f);
             place(mDownX, mDownY);
