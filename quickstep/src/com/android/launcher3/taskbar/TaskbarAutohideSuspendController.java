@@ -111,6 +111,15 @@ public class TaskbarAutohideSuspendController implements
     }
 
     /**
+     * Whether something keeps a PC's taskbar shown that auto hides for maximized windows only
+     * (PcDisplaySettings.AUTO_HIDE_MAXIMIZED_ONLY). Being in the launcher does not: that taskbar
+     * asks for a maximized window instead.
+     */
+    public boolean isSuspendedForMaximizedOnly() {
+        return (mAutohideSuspendFlags & ~FLAG_AUTOHIDE_SUSPEND_IN_LAUNCHER) != 0;
+    }
+
+    /**
      * Returns true iff taskbar autohide is currently suspended.
      */
     public boolean isSuspended() {

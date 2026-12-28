@@ -197,6 +197,10 @@ class TaskbarLayoutTransitionFactory(private vararg val transitionListeners: Tra
     private fun create(isRootView: Boolean): LayoutTransition {
         return LayoutTransition().apply {
             setDuration(TRANSITION_DEFAULT_DURATION)
+            // Not the parents too: they are as wide as the window, so only a change of its height moves
+            // them, and they would be animated to the bounds and the scroll they had when an icon
+            // came or went. The auto hidden bar could stay out of its window.
+            setAnimateParentHierarchy(false)
             addTransitionListener(setUpViewOnAppearingStart)
             addTransitionListener(iconAppearDisappearJankCujListener)
             for (l in this@TaskbarLayoutTransitionFactory.transitionListeners) {

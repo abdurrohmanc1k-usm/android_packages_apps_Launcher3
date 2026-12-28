@@ -1111,6 +1111,9 @@ public class TaskbarViewController implements TaskbarControllers.LoggableTaskbar
             if (isAnyTaskbarAppTransitionRunning()) {
                 mTransitionEndBoundsChangedNotifier.mIsCanceled = true;
                 mTaskbarView.getLayoutTransition().cancel();
+                // Canceling leaves the views where the animation had them: icons over each other, or
+                // all of them out of the window, if it was changing its height.
+                mTaskbarView.requestLayout();
             }
             mIconAlignControllerLazy = createIconAlignmentController(launcherDp);
         }
