@@ -1222,6 +1222,18 @@ class PcBar(
                 .takeIf { it >= PINNED_LIMIT_AUTO } ?: DEFAULT_PINNED_LIMIT
 
         /**
+         * Settings.Secure, Settings > System > Taskbar (#606): 1 lets an app dropped on a pinned
+         * app make a folder of the two, and one dropped on a taskbar folder go into it; off when
+         * unset. Read when a drag reaches the taskbar (TaskbarViewDragDropController). Settings'
+         * PcTaskbarFoldersPreferenceController keeps the same name.
+         */
+        const val TASKBAR_FOLDERS = "pc_taskbar_folders"
+
+        @JvmStatic
+        fun isTaskbarFoldersEnabled(context: Context): Boolean =
+            Settings.Secure.getInt(context.contentResolver, TASKBAR_FOLDERS, 0) != 0
+
+        /**
          * Settings.System, written by the shell: 1 while the focused window of the display is
          * maximized (SystemUI's PcBarSettings.ATTACHED keeps the same name).
          */

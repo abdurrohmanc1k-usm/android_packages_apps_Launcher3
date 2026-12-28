@@ -29,11 +29,15 @@ import com.android.launcher3.OnAlarmListener
 import com.android.launcher3.R
 import com.android.launcher3.dragndrop.DragController
 import com.android.launcher3.dragndrop.DragOptions
+import com.android.launcher3.folder.Folder
+import com.android.launcher3.folder.FolderIcon
+import com.android.launcher3.model.data.FolderInfo
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.model.data.ItemInfo.NO_ID
 import com.android.launcher3.model.data.TaskItemInfo.Companion.isSameItem
 import com.android.launcher3.model.data.WorkspaceItemFactory
 import com.android.launcher3.model.data.WorkspaceItemInfo
+import com.android.launcher3.taskbar.pc.PcBar
 import com.android.launcher3.util.IntSparseArrayMap
 import com.android.launcher3.util.ItemInfoMatcher
 import com.android.launcher3.views.Snackbar
@@ -50,6 +54,14 @@ class TaskbarViewDragDropController(
     companion object {
         private const val OPEN_OVERFLOW_DELAY_MS = 800L
         private const val CLOSE_OVERFLOW_DELAY_MS = OPEN_OVERFLOW_DELAY_MS
+
+        // App folders on the taskbar (#606): a pinned icon takes the drop as a folder while the
+        // pointer is within this share of its width from its middle. Over the rest of the icon,
+        // the drop slot moves only after this delay, so the icon does not slide away from a
+        // pointer on its way to the middle.
+        private const val FOLDER_RADIUS_FACTOR = 0.3f
+        private const val ICON_HALF_WIDTH_FACTOR = 0.5f
+        private const val FOLDER_REORDER_DELAY_MS = 300L
     }
 
     private val taskbarPinDelegate = taskbarView
@@ -62,6 +74,8 @@ class TaskbarViewDragDropController(
     @VisibleForTesting val tooltipController = TaskbarDragViewTooltip(activityContext)
     @VisibleForTesting val overflowContainerAlarm = Alarm(activityContext.mainLooper)
     private var dragUpdatedModel = false
+    // Settings > System > Taskbar, App folders on the taskbar: read when a drag reaches the bar.
+    private var foldersEnabled = false
 
     private enum class AlarmState {
         RUNNING_OPEN,
@@ -330,6 +344,33 @@ class TaskbarViewDragDropController(
         return itemsToShift.toSet() + hashSetOf(itemToUpdate)
     }
 
+    /** The model's instance of the hotseat item with [id], or null. */
+    private fun findHotseatItem(hotseatItems: IntSparseArrayMap<ItemInfo>, id: Int): ItemInfo? {
+        if (id == NO_ID) return null
+        for (i in 0 until hotseatItems.size) {
+            val item = hotseatItems.valueAt(i) ?: continue
+            if (item.id == id) return item
+        }
+        return null
+    }
+
+    /**
+     * Makes a folder of [targetItem] and [item] in [targetItem]'s place in the hotseat, with an
+     * empty title like a new folder on the desktop. Returns the folder.
+     */
+    private fun createFolder(targetItem: WorkspaceItemInfo, item: ItemInfo): FolderInfo {
+        val writer = activityContext.modelWriter
+        val folder = FolderInfo()
+        val screenId = targetItem.screenId
+        writer.addItemToDatabase(folder, CONTAINER_HOTSEAT, screenId, screenId, 0)
+        listOf(targetItem, item).forEachIndexed { rank, content ->
+            content.rank = rank
+            folder.add(content)
+            writer.addOrMoveItemInDatabase(content, folder.id, 0, -1, -1)
+        }
+        return folder
+    }
+
     /** Returns the [ItemInfo] from the dragged object. */
     private fun extractItemInfoFromDragObject(dragObject: DropTarget.DragObject?): ItemInfo? {
         return when (val dragItemInfo = dragObject?.dragInfo) {
@@ -481,6 +522,14 @@ class TaskbarViewDragDropController(
     ) : DropTarget {
         private var draggedInfo: ItemInfo? = null
         private val dragObjectVisualCenter = FloatArray(2)
+        // The pinned app or folder an app dropped now would make a folder with or go into.
+        private var folderTarget: View? = null
+        private val folderReorderAlarm = Alarm(activityContext.mainLooper)
+        private val folderReorderListener = OnAlarmListener {
+            if (folderTarget != null || !canPinMoreItems) return@OnAlarmListener
+            delegate.reserveDropSlotForDragLocation(dragObjectVisualCenter[0].toInt())
+            targetPinIndex = delegate.getPinIndex(startingIndex)
+        }
 
         private val startingIndex: Int
             get() =
@@ -507,6 +556,16 @@ class TaskbarViewDragDropController(
         }
 
         override fun onDrop(dragObject: DropTarget.DragObject?, options: DragOptions?) {
+            val target = folderTarget
+            if (target != null) {
+                clearFolderTarget()
+                val dropped = dropOnFolderTarget(target, dragObject)
+                if (dropped || targetPinIndex < 0 || !canPinMoreItems) {
+                    delegate.releaseDropSlot()
+                    endDrag(delegate)
+                    return
+                }
+            }
             val newInfo = extractItemInfoFromDragObject(dragObject) ?: return
 
             val createdNewItem = delegate.updateForDroppedItem(newInfo)
@@ -534,6 +593,10 @@ class TaskbarViewDragDropController(
 
             dragObject ?: return
             draggedInfo = extractItemInfoFromDragObject(dragObject)
+            if (!isOverflowDropTarget) {
+                foldersEnabled = PcBar.isTaskbarFoldersEnabled(activityContext)
+                clearFolderTarget()
+            }
             if (!canPinMoreItems) return
 
             dragObject.getVisualCenter(dragObjectVisualCenter)
@@ -544,32 +607,139 @@ class TaskbarViewDragDropController(
         override fun onDragOver(dragObject: DropTarget.DragObject?) {
             dragObject ?: return
             dragObject.getVisualCenter(dragObjectVisualCenter)
+            // A folder takes an app even when the bar has no room for one more pinned app.
+            if (!isOverflowDropTarget && foldersEnabled && updateFolderTarget()) {
+                startCloseOverflowAlarm()
+                return
+            }
             if (!canPinMoreItems) return
 
             if (isOverflowDropTarget) {
                 delegate.reserveDropSlotForDragLocation(dragObjectVisualCenter[0].toInt())
                 targetPinIndex = delegate.getPinIndex(startingIndex)
             } else if (delegate.isPointOnOverflowIcon(dragObjectVisualCenter)) {
+                cancelFolderReorderAlarm()
                 startOpenOverflowAlarm()
             } else {
                 startCloseOverflowAlarm()
+                if (foldersEnabled && isPointOnPinnedIcon()) {
+                    startFolderReorderAlarm()
+                    return
+                }
+                cancelFolderReorderAlarm()
                 delegate.reserveDropSlotForDragLocation(dragObjectVisualCenter[0].toInt())
                 targetPinIndex = delegate.getPinIndex(startingIndex)
             }
         }
 
         override fun onDragExit(dragObject: DropTarget.DragObject?) {
+            cancelFolderReorderAlarm()
             if (dragObject?.dragComplete != true || dragObject.cancelled) {
+                clearFolderTarget()
                 delegate.releaseDropSlot()
                 endDrag(delegate)
             }
         }
 
         override fun acceptDrop(dragObject: DropTarget.DragObject?): Boolean {
+            if (folderTarget != null) return true
             // TODO(b/447444838): For now, only accept drops when the number of pinned items has
             // not reached limit. This will probably be modified after dropping to hotseat overflow
             // folder UX finalized.
             return targetPinIndex >= 0 && canPinMoreItems
+        }
+
+        /**
+         * Finds the pinned app or folder an app dropped now would make a folder with or go into,
+         * and draws a folder's background behind it. Returns true while there is one: the drop
+         * slot then stays where it is, so the icons under the pointer do not move.
+         */
+        private fun updateFolderTarget(): Boolean {
+            val target = findFolderTarget()
+            if (target !== folderTarget) {
+                folderTarget = target
+                taskbarView.setFolderDropTarget(target)
+            }
+            if (target == null) return false
+            cancelFolderReorderAlarm()
+            return true
+        }
+
+        private fun findFolderTarget(): View? {
+            val dragged = draggedInfo ?: return null
+            // An app or shortcut from the bar itself or from the Start menu, not from a folder.
+            if (!Folder.willAccept(dragged)) return null
+            if (dragged.id != NO_ID && !isDraggedInfoFromHotseat(dragged)) return null
+            val target =
+                taskbarView.findPinnedIconAt(dragObjectVisualCenter, FOLDER_RADIUS_FACTOR)
+                    ?: return null
+            val targetInfo = target.tag as? ItemInfo ?: return null
+            if (dragged.id != NO_ID && targetInfo.id == dragged.id) return null
+            return when (target) {
+                is FolderIcon -> target.takeIf { it.acceptDrop(dragged) }
+                else -> target.takeIf { Folder.willAccept(targetInfo) }
+            }
+        }
+
+        private fun isPointOnPinnedIcon(): Boolean =
+            taskbarView.findPinnedIconAt(dragObjectVisualCenter, ICON_HALF_WIDTH_FACTOR) != null
+
+        private fun clearFolderTarget() {
+            if (folderTarget == null) return
+            folderTarget = null
+            taskbarView.setFolderDropTarget(null)
+        }
+
+        private fun startFolderReorderAlarm() {
+            if (folderReorderAlarm.alarmPending()) return
+            folderReorderAlarm.setOnAlarmListener(folderReorderListener)
+            folderReorderAlarm.setAlarm(FOLDER_REORDER_DELAY_MS)
+        }
+
+        private fun cancelFolderReorderAlarm() {
+            if (folderReorderAlarm.alarmPending()) folderReorderAlarm.cancelAlarm()
+        }
+
+        /**
+         * Drops the dragged app on [target]: a pinned app makes a folder of the two in its place,
+         * a taskbar folder takes the app in. Returns false when an item is not in the model.
+         */
+        private fun dropOnFolderTarget(target: View, dragObject: DropTarget.DragObject?): Boolean {
+            val hotseatItems = modelCallbacks?.hotseatItems ?: return false
+            val dragged = extractItemInfoFromDragObject(dragObject) ?: return false
+            val fromHotseat = isDraggedInfoFromHotseat(dragged)
+            val item =
+                if (fromHotseat) findHotseatItem(hotseatItems, dragged.id) ?: return false
+                else dragged
+            val targetId = (target.tag as? ItemInfo)?.id ?: return false
+            val targetItem = findHotseatItem(hotseatItems, targetId) ?: return false
+
+            val movedOut = mutableSetOf<ItemInfo>()
+            if (fromHotseat) movedOut.add(item)
+            val added: Set<ItemInfo> =
+                when {
+                    target is FolderIcon && targetItem is FolderInfo -> {
+                        item.cellX = -1
+                        item.cellY = -1
+                        target.folder.addFolderContent(item)
+                        emptySet()
+                    }
+                    targetItem is WorkspaceItemInfo -> {
+                        movedOut.add(targetItem)
+                        setOf(createFolder(targetItem, item))
+                    }
+                    else -> return false
+                }
+
+            // The drop slot goes first: the index of the dragged view counts no slot.
+            delegate.releaseDropSlot()
+            if (fromHotseat) {
+                taskbarPinDelegate.removeDraggedView()
+                overflowPinDelegate?.removeDraggedView()
+            }
+            dragUpdatedModel = true
+            modelCallbacks?.updateItemsForFolderDrop(movedOut, added)
+            return true
         }
 
         override fun prepareAccessibilityDrop() {
