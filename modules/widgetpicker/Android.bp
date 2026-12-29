@@ -176,6 +176,8 @@ android_library {
         "src/com/android/launcher3/widgetpicker/ui/components/accessibility/AccessibilityState.kt",
     ],
     static_libs: [
+        // LineageOS for PCs: mouse drag scrolling and scrollbars (vendor/pc/ui/compose).
+        "PcUiCompose",
         "widget_picker_event_listeners",
         "widget_picker_cui_reporter",
         "widget_picker_ui_theme",
@@ -241,6 +243,8 @@ android_library {
         "src/com/android/launcher3/widgetpicker/ui/pin/PinAppWidgetCatalogViewModel.kt",
     ],
     static_libs: [
+        // LineageOS for PCs: mouse drag scrolling and scrollbars (vendor/pc/ui/compose).
+        "PcUiCompose",
         "widget_picker_ui_theme",
         "widget_picker_ui_components",
         "widget_picker_event_listeners",

@@ -46,6 +46,7 @@ import com.android.launcher3.widgetpicker.ui.WidgetInteractionInfo
 import com.android.launcher3.widgetpicker.ui.WidgetInteractionSource
 import com.android.launcher3.widgetpicker.ui.model.DisplayableWidgetApp
 import com.android.launcher3.widgetpicker.ui.theme.WidgetPickerTheme
+import org.lineageos.pcui.scroll.desktopScroll
 
 /**
  * Displays a various apps on device that host widgets.
@@ -83,7 +84,8 @@ fun WidgetAppsList(
         LazyColumn(
             state = listState,
             verticalArrangement = Arrangement.spacedBy(WidgetAppsListDimensions.itemSpacing),
-            modifier = modifier.clip(WidgetAppsListDimensions.largeShape),
+            // LineageOS for PCs: a mouse or touchpad drag scrolls the list, with a scrollbar (PcUiCompose).
+            modifier = modifier.clip(WidgetAppsListDimensions.largeShape).desktopScroll(listState),
         ) {
             items(
                 count = widgetApps.size,

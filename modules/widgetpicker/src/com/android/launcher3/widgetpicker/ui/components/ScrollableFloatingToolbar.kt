@@ -17,7 +17,6 @@
 package com.android.launcher3.widgetpicker.ui.components
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
@@ -43,6 +42,7 @@ import androidx.compose.ui.util.fastMap
 import com.android.launcher3.widgetpicker.ui.theme.WidgetPickerTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.lineageos.pcui.scroll.desktopHorizontalScroll
 
 /**
  * A horizontal toolbar that displays the provided [tabs] in a scrollable row.
@@ -125,7 +125,7 @@ private fun ScrollableTabsLayout(
             Modifier.widthIn(max = maxWidth) // constraint the layout itself to specific max.
                 .wrapContentSize(align = Alignment.Center)
                 .padding(vertical = ScrollableFloatingToolbarDefaults.verticalPadding)
-                .horizontalScroll(scrollState)
+                .desktopHorizontalScroll(scrollState)
                 .selectableGroup()
                 .clipToBounds(),
     ) { (tabMeasurables), constraints ->

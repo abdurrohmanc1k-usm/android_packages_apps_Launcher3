@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -45,6 +44,7 @@ import com.android.launcher3.widgetpicker.ui.components.widgetPickerTestTagConta
 import com.android.launcher3.widgetpicker.ui.rememberViewModel
 import com.android.launcher3.widgetpicker.ui.theme.WidgetPickerTheme
 import javax.inject.Inject
+import org.lineageos.pcui.scroll.desktopVerticalScroll
 
 /**
  * A catalog of all widgets hosted by a specific app currently available on the device.
@@ -104,7 +104,7 @@ fun SingleAppWidgetsCatalogContent(
                     Modifier.fillMaxSize()
                         .clip(RoundedCornerShape(24.dp))
                         .background(WidgetPickerTheme.colors.widgetsContainerBackground)
-                        .verticalScroll(rememberScrollState()),
+                        .desktopVerticalScroll(rememberScrollState()),
             ) {
                 viewModel.widgetApp?.let { widgetApp ->
                     if (viewModel.widgetsPreviewsState.previews.isNotEmpty()) {
