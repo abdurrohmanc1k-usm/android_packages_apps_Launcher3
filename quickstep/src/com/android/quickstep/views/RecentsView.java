@@ -5729,6 +5729,9 @@ public abstract class RecentsView<
 
     @Override
     public boolean scrollLeft() {
+        if (mUtils.snapToAdjacentDesk(/* forward= */ false)) {
+            return true;
+        }
         if (!showAsGrid()) {
             return super.scrollLeft();
         }
@@ -5761,6 +5764,9 @@ public abstract class RecentsView<
 
     @Override
     public boolean scrollRight() {
+        if (mUtils.snapToAdjacentDesk(/* forward= */ true)) {
+            return true;
+        }
         if (!showAsGrid()) {
             return super.scrollRight();
         }

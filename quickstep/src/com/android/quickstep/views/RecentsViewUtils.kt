@@ -511,6 +511,22 @@ constructor(
     fun hasDeskFillingScreen(): Boolean = getDesktopTaskViewCount() > 0
 
     /**
+     * With desks filling the screen, moves Overview one desk back or [forward] from the page it
+     * is on, for the mouse wheel (#705): the grid's scroll steps are made for cards. Returns false
+     * when Overview has no desk, to scroll as before; at the first or last desk it stays.
+     */
+    fun snapToAdjacentDesk(forward: Boolean): Boolean {
+        val deskPages = recentsView.desktopTaskViews.map { recentsView.indexOfChild(it) }
+        if (deskPages.isEmpty()) return false
+        val nextPage = recentsView.nextPage
+        val target =
+            if (forward) deskPages.firstOrNull { it > nextPage }
+            else deskPages.lastOrNull { it < nextPage }
+        target?.let { recentsView.snapToPage(it) }
+        return true
+    }
+
+    /**
      * Hides the carousel's Clear all and Add desktop while a desk fills the screen: they sit
      * beside the cards, off screen, and the desk has its own at its top right corner.
      */
@@ -526,6 +542,8 @@ constructor(
             isFocusable = !isHidden
             isEnabled = !isHidden
         }
+        // A desk added or taken away: every desk's strip lists the desks again (#705).
+        taskViews.filterIsInstance<DesktopTaskView>().forEach { it.scheduleDeskStripUpdate() }
     }
 
     /** Animates the alpha of the AddDesktopButton when a gesture ends. */

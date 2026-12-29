@@ -26,6 +26,7 @@ import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.Rect.intersects
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.FloatProperty
 import android.util.Log
@@ -38,6 +39,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ancestors
@@ -128,11 +130,23 @@ class DesktopTaskView @JvmOverloads constructor(context: Context, attrs: Attribu
     private lateinit var backgroundView: View
     private lateinit var clearAllButton: Button
     private lateinit var addDeskButton: AddDesktopButton
-    /** Add desktop and Clear all, at the top right corner of the desk, below the status bar. */
+    /** Clear all, at the top right corner of the desk, below the status bar. */
     private lateinit var deskButtons: LinearLayout
-    /** The other desks, shown while a window is dragged, to drop it on one. */
+    /**
+     * Every desk of Overview, with Add desktop at its end, along the top of the desk (#705): to
+     * go to a desk, close or add one, and to drop a dragged window on another desk.
+     */
     private lateinit var deskDropStrip: DeskDropStrip
+    /** Holds [deskDropStrip], so that many desks scroll rather than run under Clear all. */
+    private lateinit var deskStripScroller: HorizontalScrollView
+    /** Whether this desk shows the desk strip: a real desk, while Overview can have several. */
+    private var isDeskStripShown = false
+    /** The icons of this desk's windows, as Overview loaded them, by task id, for the strip. */
+    private val windowIcons = mutableMapOf<Int, Drawable>()
+    private val updateDeskStripRunnable = Runnable { updateDeskStrip() }
     private var draggedContainer: TaskContainer? = null
+    /** Whether the dragged window has another desk to be dropped on. */
+    private var hasOtherDesksForDrop = false
     private val dragRestTranslation = PointF()
 
     /** Each window has its own, so that two fingers on two windows do not mix their gestures. */
@@ -160,6 +174,8 @@ class DesktopTaskView @JvmOverloads constructor(context: Context, attrs: Attribu
             if (::deskButtons.isInitialized) {
                 deskButtons.alpha = value
                 deskButtons.isInvisible = value <= 0f
+                deskStripScroller.alpha = value
+                updateDeskStripVisibility()
             }
         }
 
@@ -212,48 +228,151 @@ class DesktopTaskView @JvmOverloads constructor(context: Context, attrs: Attribu
                 alpha = 0f
                 isInvisible = true
             }
-        addDeskButton = createAddDeskButton()
-        deskButtons.addView(addDeskButton)
         clearAllButton = createClearAllButton()
-        val clearAllParams =
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            )
-        clearAllParams.marginStart = deskMargin / 2
-        deskButtons.addView(clearAllButton, clearAllParams)
+        deskButtons.addView(clearAllButton)
         val deskButtonsParams =
             LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         deskButtonsParams.gravity = Gravity.TOP or Gravity.END
         deskButtonsParams.topMargin = deskMargin
         deskButtonsParams.marginEnd = deskMargin
         addView(deskButtons, deskButtonsParams)
-        deskDropStrip = DeskDropStrip(context)
-        val dropStripParams =
+        deskDropStrip = DeskDropStrip(context).apply { callbacks = deskStripCallbacks }
+        addDeskButton = createAddDeskButton()
+        deskDropStrip.setAddDeskButton(addDeskButton)
+        deskStripScroller =
+            HorizontalScrollView(context).apply {
+                isHorizontalScrollBarEnabled = false
+                alpha = 0f
+                visibility = View.GONE
+                addView(deskDropStrip)
+            }
+        val stripParams =
             LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        dropStripParams.gravity = Gravity.TOP or Gravity.START
-        dropStripParams.topMargin = deskMargin
-        dropStripParams.marginStart = deskMargin
-        addView(deskDropStrip, dropStripParams)
+        stripParams.gravity = Gravity.TOP or Gravity.START
+        stripParams.topMargin = deskMargin
+        stripParams.marginStart = deskMargin
+        addView(deskStripScroller, stripParams)
+    }
+
+    /** What the desk strip's chips do: go to a desk, or close one. */
+    private val deskStripCallbacks =
+        object : DeskDropStrip.Callbacks {
+            override fun onDeskClicked(deskId: Int) = showDesk(deskId)
+
+            override fun onDeskCloseClicked(deskId: Int, anchor: View) {
+                val desk = findDesk(deskId) ?: return
+                // Shell closes the windows of a desk it removes: ask first when there are any.
+                if (desk.taskContainers.isEmpty()) {
+                    closeDesk(desk)
+                    return
+                }
+                showCloseDeskMenu(desk, anchor)
+            }
+
+            override fun onDeskMenu(deskId: Int, anchor: View) {
+                findDesk(deskId)?.let { showCloseDeskMenu(it, anchor) }
+            }
+        }
+
+    private fun findDesk(id: Int): DesktopTaskView? =
+        recentsView?.desktopTaskViews?.firstOrNull { it.deskId == id }
+
+    /**
+     * Goes to the desk of [id]: Overview scrolls to it, or, for this desk, the one on screen,
+     * opens it as a click on it does.
+     */
+    private fun showDesk(id: Int) {
+        if (id == deskId) {
+            performClick()
+            return
+        }
+        val recentsView = recentsView ?: return
+        val desk = findDesk(id) ?: return
+        recentsView.snapToPage(recentsView.indexOfChild(desk))
+    }
+
+    /** Closes [desk] as a swipe on it, or the Delete key, does: Shell removes it with its windows. */
+    private fun closeDesk(desk: DesktopTaskView) {
+        if (desk.isBeingDismissed) return
+        recentsView?.dismissTaskView(desk, /* removeTask= */ true)
+    }
+
+    /** The desk's menu, at [anchor]: a single Close item, which also names its windows. */
+    private fun showCloseDeskMenu(desk: DesktopTaskView, anchor: View) {
+        closeWindowMenu()
+        val label =
+            if (desk.taskContainers.isEmpty()) R.string.overview_desk_close
+            else R.string.overview_desk_close_with_windows
+        val item =
+            OptionItem(context, label, R.drawable.ic_remove_task_option, IGNORE) {
+                closeDesk(desk)
+                true
+            }
+        val bounds = Rect()
+        container.dragLayer.getDescendantRectRelativeToSelf(anchor, bounds)
+        OptionsPopupView.showNoReturn(
+            container,
+            RectF(bounds),
+            listOf(item),
+            /* shouldAddArrow= */ false,
+        )
+    }
+
+    /** Refreshes the desk strip once the current changes to Overview's desks are done. */
+    fun scheduleDeskStripUpdate() {
+        removeCallbacks(updateDeskStripRunnable)
+        post(updateDeskStripRunnable)
+    }
+
+    /** Fills the desk strip with Overview's desks, this one highlighted, and Add desktop. */
+    private fun updateDeskStrip() {
+        if (!::deskDropStrip.isInitialized) return
+        val recentsView = recentsView
+        val desks = recentsView?.desktopTaskViews.orEmpty()
+        val carouselAddDeskButton = recentsView?.addDeskButton
+        isDeskStripShown = carouselAddDeskButton != null && this in desks
+        updateDeskStripVisibility()
+        if (!isDeskStripShown) return
+        deskDropStrip.setDesks(
+            desks.mapIndexed { index, desk -> desk.toStripDesk(index + 1) },
+            currentDeskId = deskId,
+            canClose = desks.size > 1,
+        )
+        // The carousel's Add desktop is hidden at Shell's desk limit (onCanCreateDesksChanged).
+        deskDropStrip.setAddDeskState(canCreate = carouselAddDeskButton?.isInvisible == false)
+        updateDeskButtonsMargin()
+    }
+
+    private fun toStripDesk(number: Int) =
+        DeskDropStrip.Desk(
+            deskId,
+            number,
+            taskContainers.mapNotNull { windowIcons[it.task.key.id] ?: it.task.icon },
+            hasWindows = taskContainers.isNotEmpty(),
+        )
+
+    private fun updateDeskStripVisibility() {
+        if (!::deskStripScroller.isInitialized) return
+        deskStripScroller.visibility =
+            when {
+                !isDeskStripShown -> GONE
+                explodeProgress <= 0f -> INVISIBLE
+                else -> VISIBLE
+            }
     }
 
     /**
-     * Lifts the window to follow the pointer, and shows the other desks, if any, to drop it on.
-     * Dragged up far or fast enough, it closes when let go (as a finger swipe does).
+     * Lifts the window to follow the pointer; the desk strip's other desks, if any, take it when
+     * it is dropped on them. Dragged up far or fast enough, it closes when let go (as a finger
+     * swipe does).
      */
     private fun onWindowDragStart(window: View): Boolean {
         val recentsView = recentsView ?: return false
         val container = taskContainers.firstOrNull { it.taskContentView === window } ?: return false
         if (!window.isFocusable || swipedContainer != null) return false
-        val desks = recentsView.desktopTaskViews
-        val otherDesks =
-            desks.withIndex().filter { it.value.deskId != deskId }.map { it.value.deskId to it.index + 1 }
+        hasOtherDesksForDrop = recentsView.desktopTaskViews.any { it.deskId != deskId }
         // The window's menu, opened by the long press that started the drag, makes way.
         closeWindowMenu()
-        if (otherDesks.isNotEmpty()) {
-            deskDropStrip.setDesks(otherDesks)
-            deskDropStrip.show(true)
-        }
         draggedContainer = container
         dragRestTranslation.set(window.translationX, window.translationY)
         window.animate().cancel()
@@ -266,7 +385,13 @@ class DesktopTaskView @JvmOverloads constructor(context: Context, attrs: Attribu
         window.translationX = dragRestTranslation.x + dx
         window.translationY = dragRestTranslation.y + dy
         window.alpha = getDismissAlpha(window, dy)
-        deskDropStrip.highlight(deskDropStrip.findDeskAt(rawX, rawY))
+        deskDropStrip.highlight(findDropDeskAt(rawX, rawY))
+    }
+
+    /** The other desk whose chip is under the screen point, or [INACTIVE_DESK_ID]. */
+    private fun findDropDeskAt(rawX: Float, rawY: Float): Int {
+        val target = deskDropStrip.findDeskAt(rawX, rawY)
+        return if (target == deskId) INACTIVE_DESK_ID else target
     }
 
     private fun onWindowDragEnd(
@@ -279,11 +404,11 @@ class DesktopTaskView @JvmOverloads constructor(context: Context, attrs: Attribu
     ) {
         val container = draggedContainer ?: return
         draggedContainer = null
-        val targetDeskId = if (isDropped) deskDropStrip.findDeskAt(rawX, rawY) else INACTIVE_DESK_ID
-        // Let go by a desk's chip, the window missed it: it goes back rather than closing.
-        val isByDeskChips = deskDropStrip.isInRow(rawY)
+        val targetDeskId = if (isDropped) findDropDeskAt(rawX, rawY) else INACTIVE_DESK_ID
+        // Let go by the chips of other desks, the window missed them: it goes back rather than
+        // closing. With no other desk, the strip takes nothing, and a drag up still closes.
+        val isByDeskChips = hasOtherDesksForDrop && deskDropStrip.isInRow(rawY)
         deskDropStrip.highlight(INACTIVE_DESK_ID)
-        deskDropStrip.show(false)
         window.translationZ = 0f
         if (targetDeskId != INACTIVE_DESK_ID && targetDeskId != deskId) {
             recentsView?.moveTaskToDesk(container, targetDeskId) {}
@@ -457,29 +582,43 @@ class DesktopTaskView @JvmOverloads constructor(context: Context, attrs: Attribu
         }
 
     /**
-     * Add desktop beside the desk's Clear all, instead of the one beside the first card, which a
-     * full screen desk pushes off screen. Shown while Overview can make another desk.
+     * Add desktop at the end of the desk strip, instead of the one beside the first card, which a
+     * full screen desk pushes off screen. At Shell's desk limit it stays, dimmed.
      */
     private fun createAddDeskButton(): AddDesktopButton =
         (LayoutInflater.from(context)
-                .inflate(R.layout.overview_add_desktop_button, deskButtons, false)
+                .inflate(R.layout.overview_add_desktop_button, deskDropStrip, false)
                 as AddDesktopButton)
             .apply {
                 id = NO_ID
                 setOnClickListener { recentsView?.createDesk() }
-                isVisible = false
             }
 
-    /** Shows Add desktop while the carousel's one would show, that is while a desk can be made. */
+    /** Refreshes the desk strip and its Add desktop, which follows whether a desk can be made. */
     fun updateDeskButtons() {
-        if (!::addDeskButton.isInitialized) return
-        addDeskButton.isVisible = recentsView?.addDeskButton?.isInvisible == false
+        scheduleDeskStripUpdate()
     }
 
-    /** Keeps the desk's buttons below the status bar, which the desk, the whole screen, is under. */
+    /**
+     * Keeps the desk's buttons below the status bar, which the desk, the whole screen, is under,
+     * and the desk strip clear of Clear all.
+     */
     private fun updateDeskButtonsMargin() {
-        deskButtons.updateLayoutParams<LayoutParams> { topMargin = getDeskButtonsTop() }
-        deskDropStrip.updateLayoutParams<LayoutParams> { topMargin = getDeskButtonsTop() }
+        val top = getDeskButtonsTop()
+        deskButtons.updateLayoutParams<LayoutParams> { topMargin = top }
+        val stripParams = deskStripScroller.layoutParams as LayoutParams
+        val stripEnd = getDeskStripEndMargin()
+        if (stripParams.topMargin == top && stripParams.marginEnd == stripEnd) return
+        stripParams.topMargin = top
+        stripParams.marginEnd = stripEnd
+        deskStripScroller.layoutParams = stripParams
+    }
+
+    /** The room the desk strip leaves at the end of the screen for Clear all and its margins. */
+    private fun getDeskStripEndMargin(): Int {
+        val deskMargin = resources.getDimensionPixelSize(R.dimen.overview_desk_margin)
+        deskButtons.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        return deskButtons.measuredWidth + deskMargin * 2
     }
 
     /** Where the desk's buttons start: below the status bar, which the desk is under. */
@@ -757,6 +896,10 @@ class DesktopTaskView @JvmOverloads constructor(context: Context, attrs: Attribu
         taskIdReorderToFront = null
         swipedContainer = null
         draggedContainer = null
+        windowIcons.clear()
+        removeCallbacks(updateDeskStripRunnable)
+        isDeskStripShown = false
+        updateDeskStripVisibility()
     }
 
     @SuppressLint("RtlHardcoded")
@@ -771,6 +914,14 @@ class DesktopTaskView @JvmOverloads constructor(context: Context, attrs: Attribu
 
     override fun setIconState(container: TaskContainer, state: TaskData?) {
         container.snapshotView.contentDescription = (state as? TaskData.Data)?.titleDescription
+        saveWindowIcon(container.task.key.id, (state as? TaskData.Data)?.icon)
+    }
+
+    /** Keeps [icon] for the desk strip, whose chip for this desk shows it on every desk. */
+    private fun saveWindowIcon(taskId: Int, icon: Drawable?) {
+        if (windowIcons[taskId] === icon) return
+        if (icon == null) windowIcons.remove(taskId) else windowIcons[taskId] = icon
+        recentsView?.desktopTaskViews?.forEach { it.scheduleDeskStripUpdate() }
     }
 
     // thumbnailView is laid out differently and is handled in onMeasure
@@ -905,6 +1056,8 @@ class DesktopTaskView @JvmOverloads constructor(context: Context, attrs: Attribu
         super.addChildrenForAccessibility(outChildren)
         addAccessibleChildToList(iconView, outChildren)
         addAccessibleChildToList(backgroundView, outChildren)
+        addAccessibleChildToList(deskStripScroller, outChildren)
+        addAccessibleChildToList(deskButtons, outChildren)
     }
 
     override fun addFocusables(views: ArrayList<View>, direction: Int, focusableMode: Int) {
@@ -930,7 +1083,10 @@ class DesktopTaskView @JvmOverloads constructor(context: Context, attrs: Attribu
                 taskContentView.addFocusables(views, direction, focusableMode)
             }
 
-        // 4. Add desktop and Clear all, at the top right corner.
+        // 4. The desk strip with Add desktop, then Clear all, along the top.
+        if (deskStripScroller.isVisible) {
+            deskStripScroller.addFocusables(views, direction, focusableMode)
+        }
         if (deskButtons.isVisible) {
             deskButtons.addFocusables(views, direction, focusableMode)
         }

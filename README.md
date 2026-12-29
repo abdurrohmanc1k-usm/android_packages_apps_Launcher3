@@ -114,17 +114,45 @@ closing the desk closes them too. The windows keep the desktop's arrangement
 the desktop, a larger window stays larger, and none is shown larger than it is on the screen
 (`maxTaskScale`). Each window has its app icon as a badge on its bottom edge; the title under it and
 the close button at its top right corner show while the window is hovered or focused
-(`TaskHeaderView.setHighlighted`). Add desktop and Clear all sit at the top right corner of the
-screen, below the status bar; the carousel's own buttons, laid out beside the desk and off screen,
+(`TaskHeaderView.setHighlighted`). Clear all sits at the top right corner of the screen, below the
+status bar, and Add desktop at the end of the desk strip (below); the carousel's own buttons, laid out beside the desk and off screen,
 are hidden and the carousel does not scroll to its Clear all (`RecentsViewUtils.updateCarouselButtonsForDesks`).
 The desk has no focus or hover border, as it is the whole screen. Overview at its full screen scale
 has no scale to resist when the swipe goes on past it (`AnimatorControllerWithResistance`). Any swipe up
 into Overview from the desktop or a full screen app spreads the windows with the fingers. Other desks
-stay off screen, beside this one.
+stay off screen, beside this one, and the desk strip shows them.
+
+### Desks in Overview
+
+Every desk shows in a strip of glass chips along the top left of Overview, below the status bar (#705,
+`DeskDropStrip`, held by each `DesktopTaskView` and filled by `DesktopTaskView.updateDeskStrip`). A chip
+shows the icons of the desk's windows (up to three, as Overview loaded them for that desk, or the task's
+cached icon), or Empty, and the desk's number; the desk on screen is the tinted chip, which is also where
+Overview is among the desks. A desk made only for Overview gets no chip and no strip.
+
+- A click on another desk's chip scrolls Overview to that desk (`RecentsView.snapToPage`); a click on the
+  tinted chip opens the desk, as a click on its background does.
+- With more than one desk, an X shows on a chip while the pointer is over it or it has the keyboard focus.
+  An empty desk closes at once; a desk with windows opens a menu with "Close desktop and its windows"
+  first, because Shell closes the windows of a desk it removes (`IDesktopMode.removeDesk`,
+  `DesktopTasksController.removeDesk` with `removeTasks`). Closing goes through the same dismiss as a
+  swipe on the desk or the Delete key (`RecentsView.dismissTaskView`). A long press or a right click on a
+  chip opens the same menu. A finger tap where the X would be goes to the desk.
+- Add desktop sits at the end of the strip. At Shell's desk limit it stays, dimmed and disabled, with the
+  limit in its tooltip. The limit is WMShell's `DesktopConfig.maxDeskLimit`: the
+  `persist.wm.debug.desktop_max_desk_limit` property, else the framework's
+  `config_maxDesktopWindowingDesks` (4), 0 meaning no limit. Launcher learns whether a desk can be made
+  from `DesktopVisibilityController.canCreateDesks` (`RecentsViewUtils.onCanCreateDesksChanged`) and reads
+  the number only for the tooltip.
+- The mouse wheel moves one desk back or forward (`RecentsViewUtils.snapToAdjacentDesk`, called from
+  `RecentsView.scrollLeft`/`scrollRight`), and the arrow keys go on to the next desk past the last window,
+  as before. Many desks scroll inside the strip rather than run under Clear all.
+- The strip is refreshed whenever a desk is added or taken away (`RecentsViewUtils.updateCarouselButtonsForDesks`),
+  when Shell's desk limit changes, and when a window's icon loads (`DesktopTaskView.setIconState`).
 
 A window can be dragged to another desk: hold the mouse or touchpad button and move, or long press with a
-finger and move (`WindowDragListener`). While it is lifted, the other desks show as glass chips at the top left
-(`DeskDropStrip`; a desk made only for Overview is not one); dropped on a chip, the window moves to that desk
+finger and move (`WindowDragListener`). The desk strip's chips take it (`DeskDropStrip`; a desk made only for
+Overview is not one): dropped on another desk's chip, the window moves to that desk
 and Shell activates it (`RecentsView.moveTaskToDesk`, `IDesktopMode.moveTaskToDesk`). Dropped anywhere else,
 or on its own desk, it goes back. A plain click still opens the window.
 
@@ -132,7 +160,7 @@ Each window closes on its own, as the cards did (#357): swipe it up with a finge
 height, or fling it, and it flies off and closes; let go before that and it goes back
 (`DesktopTaskView.onWindowSwipeEnd`). With a mouse or touchpad, holding the button and dragging the
 window does the same: the window follows the pointer, and let go up past half its height, or flung up, it
-closes; let go on another desk's chip it moves there; let go by the chips (missed) or anywhere else it goes
+closes; let go on another desk's chip it moves there; let go by the chips (missed, with another desk to drop on) or anywhere else it goes
 back (`DesktopTaskView.onWindowDragEnd`). The swipe on a window is the window's, not the desk's: the card
 dismiss controller leaves it alone (`TaskViewDismissTouchController`, `DesktopTaskView.isEventOverWindow`),
 so it never closes the whole desk; a swipe on the desk's empty background behaves as before. A long press

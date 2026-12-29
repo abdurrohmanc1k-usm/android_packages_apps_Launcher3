@@ -107,4 +107,14 @@
     <string name="added_to_desktop_toast">Добавлено на рабочий стол: %1$s</string>
     <!-- Close button on a window of the taskbar hover preview. [CHAR LIMIT=30] -->
     <string name="taskbar_hover_preview_close">Закрыть окно</string>
+    <!-- Overview's desk strip: a desk with no windows. [CHAR LIMIT=20] -->
+    <string name="overview_desk_empty">Пусто</string>
+    <!-- Overview's desk strip: the X on a desk, and its menu item. [CHAR LIMIT=40] -->
+    <string name="overview_desk_close">Закрыть рабочий стол</string>
+    <!-- Overview's desk strip: menu item that closes a desk that still has windows. [CHAR LIMIT=50] -->
+    <string name="overview_desk_close_with_windows">Закрыть рабочий стол и его окна</string>
+    <!-- Overview's desk strip: tooltip of the dimmed Add desktop button at the limit of desks. [CHAR LIMIT=60] -->
+    <string name="overview_desk_limit">Можно создать не более <xliff:g id="count" example="4">%1$d</xliff:g> рабочих столов</string>
+    <!-- Overview's desk strip: tooltip of the dimmed Add desktop button when no desk can be added. [CHAR LIMIT=60] -->
+    <string name="overview_desk_limit_reached">Больше нельзя добавить рабочие столы</string>
 </resources>
