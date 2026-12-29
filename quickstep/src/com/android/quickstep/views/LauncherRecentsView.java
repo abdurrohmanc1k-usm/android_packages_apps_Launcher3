@@ -187,6 +187,9 @@ public class LauncherRecentsView extends RecentsView<QuickstepLauncher, Launcher
         if (finalState.isRecentsViewVisible && finalState != OVERVIEW_MODAL_TASK) {
             setTaskBorderEnabled(true);
         }
+        if (finalState == OVERVIEW) {
+            showTasksForOverview(finalState.showExplodedDesktopView() ? 1f : 0f);
+        }
     }
 
     @Override

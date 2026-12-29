@@ -120,7 +120,10 @@ are hidden and the carousel does not scroll to its Clear all (`RecentsViewUtils.
 The desk has no focus or hover border, as it is the whole screen. Overview at its full screen scale
 has no scale to resist when the swipe goes on past it (`AnimatorControllerWithResistance`). Any swipe up
 into Overview from the desktop or a full screen app spreads the windows with the fingers. Other desks
-stay off screen, beside this one.
+stay off screen, beside this one. Once Launcher reaches Overview, the windows are spread out and every
+card is set to Overview's alpha again (`RecentsView.showTasksForOverview`). A swipe from the home screen
+sometimes left the desk's windows and its Clear all hidden, so Overview looked empty (#681). The
+`showTasksForOverview` log line shows the values it found before it set them.
 
 A window can be dragged to another desk: hold the mouse or touchpad button and move, or long press with a
 finger and move (`WindowDragListener`). While it is lifted, the other desks show as glass chips at the top left
