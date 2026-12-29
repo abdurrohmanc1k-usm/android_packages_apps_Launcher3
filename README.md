@@ -223,6 +223,15 @@ Known limits: the taskbar groups running windows by package, so every Linux wind
 app there; an app pinned from All Apps is a shortcut, so the menu of its All Apps entry offers "Pin"
 again.
 
+## Mouse drag in the organizer screens
+
+The workspace organizer, the screen creator and the folder creator are Compose grids. Compose leaves a
+primary button mouse drag (and a touchpad click and drag) to the content, so they scrolled only with a
+wheel. Their grids use `desktopScroll` of `PcUiCompose` (`vendor/pc/ui/compose`, in `Launcher3ResLib`'s
+static_libs): a drag scrolls them like a finger, and a thin scrollbar shows while they scroll or the
+pointer is over them. All Apps, the widgets sheet and the desktop are Views, which
+already scroll with a mouse drag.
+
 ## Tests
 
 `tests/multivalentTests/src/com/android/launcher3/model/LinuxAppsTest.kt` (Launcher3's multivalent

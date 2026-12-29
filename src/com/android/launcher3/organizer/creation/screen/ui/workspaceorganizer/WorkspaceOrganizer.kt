@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -64,6 +65,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.launcher3.R
+import org.lineageos.pcui.scroll.desktopScroll
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -117,13 +119,16 @@ fun WorkspaceOrganizerContent(
     onNavigateToSpaceCreator: () -> Unit,
 ) {
     val pages: List<WorkspacePage> by viewModel.workspacePages.collectAsState()
+    // LineageOS for PCs: a mouse or touchpad drag scrolls the pages, with a scrollbar (PcUiCompose).
+    val gridState = rememberLazyGridState()
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
+        state = gridState,
         horizontalArrangement = spacedBy(WorkspaceOrganizerDimens.workspaceOrganizerSpacing),
         verticalArrangement = spacedBy(WorkspaceOrganizerDimens.workspaceOrganizerSpacing),
         contentPadding =
             padding.plus(PaddingValues(horizontal = WorkspaceOrganizerDimens.contentSidePadding)),
-        modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
+        modifier = Modifier.fillMaxSize().consumeWindowInsets(padding).desktopScroll(gridState),
     ) {
         itemsIndexed(pages, key = { _, item -> item.screenId }) { index, item ->
             WorkspaceOrganizerPage(

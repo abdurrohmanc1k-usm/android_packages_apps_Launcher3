@@ -335,6 +335,8 @@ android_library {
         "androidx.compose.ui_ui-tooling",
         "androidx.navigation_navigation-compose",
         "cuebarlib",
+        // LineageOS for PCs: mouse drag scrolling and scrollbars for the organizer screens (vendor/pc/ui/compose).
+        "PcUiCompose",
     ],
     manifest: "AndroidManifest-common.xml",
     sdk_version: "current",
