@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +43,7 @@ import com.android.launcher3.widgetpicker.ui.components.TwoPaneLayoutDimensions.
 import com.android.launcher3.widgetpicker.ui.components.TwoPaneLayoutDimensions.paneSpacing
 import com.android.launcher3.widgetpicker.ui.components.TwoPaneLayoutDimensions.searchBarBottomMargin
 import com.android.launcher3.widgetpicker.ui.theme.WidgetPickerTheme
+import org.lineageos.pcui.scroll.desktopVerticalScroll
 
 /**
  * A layout that splits the widget picker content into two panes where the left pane takes about
@@ -104,7 +104,7 @@ fun TwoPaneLayout(
                     .weight(RIGHT_PANE_WEIGHT)
                     .clip(TwoPaneLayoutDimensions.rightPaneShape)
                     .background(WidgetPickerTheme.colors.widgetsContainerBackground)
-                    .verticalScroll(rememberScrollState()),
+                    .desktopVerticalScroll(rememberScrollState()),
         ) {
             rightContent()
         }

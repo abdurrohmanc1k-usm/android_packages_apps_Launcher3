@@ -26,7 +26,6 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Person
@@ -73,6 +72,7 @@ import com.android.launcher3.widgetpicker.ui.theme.WidgetPickerTheme
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import org.lineageos.pcui.scroll.desktopVerticalScroll
 
 /**
  * A composable function that provides a single pane layout for landing screen of the full catalog
@@ -133,7 +133,7 @@ fun LandingScreenSinglePane(
                                 Modifier.fillMaxSize()
                                     .clip(contentShape)
                                     .background(WidgetPickerTheme.colors.widgetsContainerBackground)
-                                    .verticalScroll(rememberScrollState())
+                                    .desktopVerticalScroll(rememberScrollState())
                                     .padding(bottom = contentBottomEdgeSpacing),
                         ) {
                             featuredWidgetsContent()

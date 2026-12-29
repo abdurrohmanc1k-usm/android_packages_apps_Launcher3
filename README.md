@@ -232,6 +232,11 @@ static_libs): a drag scrolls them like a finger, and a thin scrollbar shows whil
 pointer is over them. All Apps, the widgets sheet and the desktop are Views, which
 already scroll with a mouse drag.
 
+The Compose widget picker (`modules/widgetpicker`: the picker other apps open and the "add this widget"
+sheet of a pin request) does the same: its app list uses `desktopScroll`, the widget panes and catalogs
+`desktopVerticalScroll` and the tab toolbar `desktopHorizontalScroll` (`PcUiCompose` in the static_libs of
+`widget_picker_ui` and `widget_picker_ui_components`).
+
 ## Tests
 
 `tests/multivalentTests/src/com/android/launcher3/model/LinuxAppsTest.kt` (Launcher3's multivalent

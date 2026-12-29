@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -61,6 +60,7 @@ import com.android.launcher3.widgetpicker.ui.pin.PinAppWidgetCatalogDimens.WEIGH
 import com.android.launcher3.widgetpicker.ui.rememberViewModel
 import com.android.launcher3.widgetpicker.ui.theme.WidgetPickerTheme
 import javax.inject.Inject
+import org.lineageos.pcui.scroll.desktopVerticalScroll
 
 /** The picker UI shown for a widget / shortcut requested to be pinned via `RequestPin{*}` APIs. */
 class PinAppWidgetCatalog
@@ -152,7 +152,7 @@ private fun WidgetGrid(
             modifier
                 .clip(ContentShape)
                 .background(WidgetPickerTheme.colors.widgetsContainerBackground)
-                .verticalScroll(rememberScrollState()),
+                .desktopVerticalScroll(rememberScrollState()),
     ) {
         viewModel.widgetApp?.let { widgetApp ->
             if (viewModel.widgetsPreviewsState.previews.isNotEmpty()) {
