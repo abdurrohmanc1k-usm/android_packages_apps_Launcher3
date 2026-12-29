@@ -6083,4 +6083,47 @@ public abstract class RecentsView<
     public void setDeskExplodeProgress(float progress) {
         mUtils.setDeskExplodeProgress(Utilities.boundToRange(progress, 0f, 1f));
     }
+
+    /**
+     * Shows the cards once Overview is reached: the desk's windows spread out (which also shows
+     * its Clear all) and every card at the content alpha. Overview opened from the home screen
+     * sometimes showed nothing, with the desk as the current page, its snapshots loaded and its
+     * windows and Clear all hidden (#681). The log line keeps the values found before they are
+     * set again, to tell which one was off.
+     */
+    public void showTasksForOverview(float deskExplodeProgress) {
+        logTaskVisibility(deskExplodeProgress);
+        mUtils.setDeskExplodeProgress(deskExplodeProgress);
+        for (TaskView taskView : getTaskViews()) {
+            taskView.setStableAlpha(mContentAlpha);
+        }
+        applyAttachAlpha();
+    }
+
+    private void logTaskVisibility(float deskExplodeProgress) {
+        StringBuilder desks = new StringBuilder();
+        for (TaskView taskView : getTaskViews()) {
+            if (taskView instanceof DesktopTaskView desktopTaskView) {
+                desks.append(" [desk=").append(desktopTaskView.getDeskId())
+                        .append(" page=").append(indexOfChild(desktopTaskView))
+                        .append(" explode=").append(desktopTaskView.getExplodeProgress())
+                        .append(" alpha=").append(desktopTaskView.getAlpha())
+                        .append(" attach=").append(desktopTaskView.getAttachAlpha())
+                        .append(" vis=").append(desktopTaskView.getVisibility())
+                        .append(" tx=").append(desktopTaskView.getTranslationX())
+                        .append(" ty=").append(desktopTaskView.getTranslationY())
+                        .append(']');
+            }
+        }
+        Log.d(TAG, "showTasksForOverview - explode: " + mUtils.getDeskExplodeProgress()
+                + " -> " + deskExplodeProgress
+                + ", contentAlpha: " + mContentAlpha
+                + ", alpha: " + getAlpha()
+                + ", vis: " + getVisibility()
+                + ", scale: " + getScaleX()
+                + ", ty: " + getTranslationY()
+                + ", currentPage: " + mCurrentPage
+                + ", running: " + mRunningTaskViewId
+                + desks);
+    }
 }
