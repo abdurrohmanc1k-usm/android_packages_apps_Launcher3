@@ -64,6 +64,7 @@ import com.android.launcher3.Workspace;
 import com.android.launcher3.allapps.ActivityAllAppsContainerView;
 import com.android.launcher3.anim.AnimatedFloat;
 import com.android.launcher3.celllayout.CellLayoutLayoutParams;
+import com.android.launcher3.dot.DotCountRenderer;
 import com.android.launcher3.dot.FolderDotInfo;
 import com.android.launcher3.dragndrop.BaseItemDragListener;
 import com.android.launcher3.dragndrop.DragLayer;
@@ -144,6 +145,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     @ViewDebug.ExportedProperty(category = "launcher", deepExport = true)
     private final FolderDotInfo mDotInfo = new FolderDotInfo();
     private DotRenderer mDotRenderer;
+    private final DotCountRenderer mDotCountRenderer;
+    // Last count shown, kept while the dot animates out.
+    private int mDotCount;
     @ViewDebug.ExportedProperty(category = "launcher", deepExport = true)
     private final DotRenderer.DrawParams mDotParams;
     private float mDotScale;
@@ -188,6 +192,8 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         mPreviewItemManager = new PreviewItemManager(this);
         mDotParams = new DotRenderer.DrawParams();
         mDotParams.setDotColor(Themes.getAttrColor(context, R.attr.notificationDotColor));
+        mDotCountRenderer = new DotCountRenderer(
+                Themes.getAttrColor(context, R.attr.notificationDotColor));
         mDotParams.shapeInfo = ThemeManager.INSTANCE.get(context).getIconState().getIconShapeInfo();
     }
 
@@ -515,6 +521,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             mDotInfo.addDotInfo(mActivity.getDotInfoForItem(si));
         }
         boolean isDotted = mDotInfo.hasDot();
+        if (isDotted) {
+            mDotCount = mDotInfo.getNotificationCount();
+        }
         float newDotScale = isDotted ? 1f : 0f;
         // Animate when a dot is first added or when it is removed.
         if ((hadDot ^ isDotted) && isShown()) {
@@ -652,7 +661,11 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
             // If we are animating to the accepting state, animate the dot out.
             mDotParams.scale = Math.max(0, mDotScale - mBackground.getAcceptScaleProgress());
-            mDotRenderer.draw(canvas, mDotParams);
+            if (mDotCount > 0) {
+                mDotCountRenderer.draw(canvas, mDotParams, mDotCount);
+            } else {
+                mDotRenderer.draw(canvas, mDotParams);
+            }
         }
     }
 
