@@ -14,13 +14,21 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
-<!-- A desk to drop a window on: a glass pill that gets an outline while the window is over it. -->
+<!-- A desk of Overview's desk strip: a glass pill, outlined while a dragged window is over it, and
+     tinted while it is the desk on screen. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_activated="true">
         <shape android:shape="rectangle">
             <corners android:radius="@dimen/overview_actions_button_radius" />
             <solid android:color="@*android:color/customColorSurfaceEffect1" />
             <stroke android:width="2dp" android:color="@color/materialColorOnSurface" />
+        </shape>
+    </item>
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/overview_actions_button_radius" />
+            <solid android:color="@color/materialColorSecondaryContainer" />
+            <stroke android:width="2dp" android:color="@color/materialColorPrimary" />
         </shape>
     </item>
     <item>

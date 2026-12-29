@@ -107,4 +107,14 @@
     <string name="added_to_desktop_toast">%1$s added to the desktop</string>
     <!-- Close button on a window of the taskbar hover preview. [CHAR LIMIT=30] -->
     <string name="taskbar_hover_preview_close">Close window</string>
+    <!-- Overview's desk strip: a desk with no windows. [CHAR LIMIT=20] -->
+    <string name="overview_desk_empty">Empty</string>
+    <!-- Overview's desk strip: the X on a desk, and its menu item. [CHAR LIMIT=40] -->
+    <string name="overview_desk_close">Close desktop</string>
+    <!-- Overview's desk strip: menu item that closes a desk that still has windows. [CHAR LIMIT=50] -->
+    <string name="overview_desk_close_with_windows">Close desktop and its windows</string>
+    <!-- Overview's desk strip: tooltip of the dimmed Add desktop button at the limit of desks. [CHAR LIMIT=60] -->
+    <string name="overview_desk_limit">You can have up to <xliff:g id="count" example="4">%1$d</xliff:g> desktops</string>
+    <!-- Overview's desk strip: tooltip of the dimmed Add desktop button when no desk can be added. [CHAR LIMIT=60] -->
+    <string name="overview_desk_limit_reached">No more desktops can be added</string>
 </resources>
