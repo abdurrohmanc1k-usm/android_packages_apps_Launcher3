@@ -237,6 +237,17 @@ sheet of a pin request) does the same: its app list uses `desktopScroll`, the wi
 `desktopVerticalScroll` and the tab toolbar `desktopHorizontalScroll` (`PcUiCompose` in the static_libs of
 `widget_picker_ui` and `widget_picker_ui_components`).
 
+## Themed icon glyphs
+
+Apps draw the monochrome layer of their icon with their own padding, so with themed icons on some
+glyphs (Google Drive, Play Games) were much smaller than the rest (#606). The mono theme
+(`graphics/theme/NormalizedMonoIconThemeController.kt`, around iconloaderlib's
+`MonoIconThemeController`) scales each glyph so its area is the same share of the icon, never past
+the 66dp safe zone (`MonoGlyphNormalizer.kt`). A glyph that already reaches past the safe zone, like
+one generated from an icon with a full background, stays as it is. The same scale applies to the
+adaptive icon used for drag and launch animations, and `LauncherIconProvider` adds a suffix to the
+cache state so themed icons cached before this are redrawn.
+
 ## Tests
 
 `tests/multivalentTests/src/com/android/launcher3/model/LinuxAppsTest.kt` (Launcher3's multivalent

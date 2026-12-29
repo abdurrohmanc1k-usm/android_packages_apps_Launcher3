@@ -562,7 +562,7 @@ public class DragController implements DragDriver.EventListener, TouchController
     }
 
     protected void callOnDragEnd() {
-        if (mIsInPreDrag && mOptions.preDragCondition != null) {
+        if (mIsInPreDrag && mOptions != null && mOptions.preDragCondition != null) {
             mOptions.preDragCondition.onPreDragEnd(mDragObject, false /* dragStarted*/);
         }
 
@@ -593,10 +593,20 @@ public class DragController implements DragDriver.EventListener, TouchController
     void onDeferredEndDrag(DragView dragView) {
         dragView.remove();
 
+        // A new drag can start while this view is still animating to its drop spot. mDragObject
+        // then belongs to that drag, and ending it here would null mOptions under its live
+        // DragDriver, so its next move event crashes in handleMoveEvent (#606).
+        if (isNewerDragInProgress(dragView)) {
+            return;
+        }
         if (mDragObject.deferDragViewCleanupPostAnimation) {
             // If we skipped calling onDragEnd() before, do it now
             callOnDragEnd();
         }
+    }
+
+    private boolean isNewerDragInProgress(DragView deferredDragView) {
+        return mDragObject.dragView != null && mDragObject.dragView != deferredDragView;
     }
 
     /**
@@ -617,6 +627,9 @@ public class DragController implements DragDriver.EventListener, TouchController
 
     @Override
     public void onDriverDragEnterWindow() {
+        if (mOptions == null) {
+            return;
+        }
         if (enableDragStartEndMultiDispatch() && !mIsInPreDrag) {
             for (DragListener listener : new ArrayList<>(mListeners)) {
                 listener.onDragStart(mDragObject, mOptions);
@@ -639,6 +652,11 @@ public class DragController implements DragDriver.EventListener, TouchController
 
     @Override
     public void onDriverDragEnd(float x, float y) {
+        // The drag already ended under this driver: only clean up what is left (#606).
+        if (mOptions == null) {
+            endDrag();
+            return;
+        }
         if (!endWithFlingAnimation()) {
             drop(findDropTarget((int) x, (int) y), null);
         }
@@ -745,6 +763,10 @@ public class DragController implements DragDriver.EventListener, TouchController
     }
 
     protected void handleMoveEvent(int x, int y) {
+        // A move can still arrive after the drag ended (#606).
+        if (mOptions == null || mDragObject.dragView == null) {
+            return;
+        }
         if (!mOptions.deferDragToPreDragEnd || !mIsInPreDrag) {
             mDragObject.dragView.move(x, y);
         }

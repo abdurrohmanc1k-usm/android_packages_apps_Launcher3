@@ -50,6 +50,7 @@ public class LauncherIconProvider extends IconProvider {
     private static final String ATTR_DRAWABLE = "drawable";
 
     private static final String TAG = "LIconProvider";
+    private static final String THEMED_GLYPH_STATE = "+glyph1";
     private static final Map<String, ThemeData> DISABLED_MAP = Collections.emptyMap();
 
     private Map<String, ThemeData> mThemedIconMap;
@@ -93,10 +94,19 @@ public class LauncherIconProvider extends IconProvider {
     public void updateSystemState() {
         super.updateSystemState();
         // The icon pack is part of the theme: choosing another one makes every cached icon stale.
+        ThemeManager.IconState iconState = mThemeManager.getIconState();
         mSystemState = mSystemState.withTheme(
-                mThemeManager.getIconState().getThemeCode()
-                        + mThemeManager.getIconState().getIconPackKey(),
-                mThemeManager.getIconState().isCircle());
+                iconState.getThemeCode() + iconState.getIconPackKey()
+                        + getThemedGlyphState(iconState),
+                iconState.isCircle());
+    }
+
+    /**
+     * Themed glyphs are scaled to one size since #606: the suffix drops the themed icons cached
+     * before that.
+     */
+    private static String getThemedGlyphState(ThemeManager.IconState iconState) {
+        return iconState.getThemeController() == null ? "" : THEMED_GLYPH_STATE;
     }
 
     private Map<String, ThemeData> getThemedIconMap() {
