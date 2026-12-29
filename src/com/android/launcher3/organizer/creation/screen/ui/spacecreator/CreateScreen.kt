@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.launcher3.R
+import org.lineageos.pcui.scroll.desktopScroll
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -137,8 +139,12 @@ fun CreateScreenContent(
             textAlign = TextAlign.Center,
             color = CreateScreenDimens.textColor,
         )
+        // LineageOS for PCs: a mouse or touchpad drag scrolls the topics, with a scrollbar (PcUiCompose).
+        val gridState = rememberLazyGridState()
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
+            modifier = Modifier.desktopScroll(gridState),
+            state = gridState,
             horizontalArrangement = Arrangement.spacedBy(CreateScreenDimens.topicSpacing),
         ) {
             item(span = { GridItemSpan(this.maxLineSpan) }) {

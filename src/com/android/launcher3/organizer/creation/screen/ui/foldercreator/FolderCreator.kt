@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -54,6 +55,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.android.launcher3.R
+import org.lineageos.pcui.scroll.desktopScroll
 
 /** Composable that displays a modal bottom sheet for folder creation. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,17 +106,21 @@ fun TitleSection() {
 
 @Composable
 fun FolderList(state: FolderCreatorState, viewModel: FolderCreatorViewModel) {
+    // LineageOS for PCs: a mouse or touchpad drag scrolls the list, with a scrollbar (PcUiCompose).
+    val gridState = rememberLazyGridState()
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
+        state = gridState,
         horizontalArrangement =
             Arrangement.spacedBy(dimensionResource(R.dimen.folder_creator_list_item_spacing)),
         verticalArrangement =
             Arrangement.spacedBy(dimensionResource(R.dimen.folder_creator_list_item_spacing)),
         modifier =
-            Modifier.padding(
-                horizontal = dimensionResource(R.dimen.folder_creator_list_horizontal_padding),
-                vertical = dimensionResource(R.dimen.folder_creator_list_vertical_padding),
-            ),
+            Modifier.desktopScroll(gridState)
+                .padding(
+                    horizontal = dimensionResource(R.dimen.folder_creator_list_horizontal_padding),
+                    vertical = dimensionResource(R.dimen.folder_creator_list_vertical_padding),
+                ),
     ) {
         state.topics.forEach { topicData ->
             item {
